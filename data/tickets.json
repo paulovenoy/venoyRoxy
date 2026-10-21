@@ -1,0 +1,174 @@
+{
+  "tickets": {
+    "d65e6fbb8afb62f4": {
+      "id": "d65e6fbb8afb62f4",
+      "guildId": "1272677104470982666",
+      "channelId": "1532556894705815622",
+      "userId": "513115031060348949",
+      "username": "pa5e",
+      "reason": "Teste",
+      "claimedBy": "",
+      "claimedByTag": "",
+      "status": "closed",
+      "createdAt": "2026-07-31T01:13:57.477Z",
+      "closedAt": "2026-07-31T01:14:30.981Z",
+      "transcript": [
+        {
+          "authorId": "1042160375132606495",
+          "authorTag": "Roxy ® | Assistente#9560",
+          "content": "[Embed]",
+          "timestamp": "2026-07-31T01:13:57.539Z"
+        },
+        {
+          "authorId": "513115031060348949",
+          "authorTag": "pa5e",
+          "content": "efe",
+          "timestamp": "2026-07-31T01:14:19.692Z"
+        },
+        {
+          "authorId": "513115031060348949",
+          "authorTag": "pa5e",
+          "content": "fds",
+          "timestamp": "2026-07-31T01:14:20.798Z"
+        }
+      ]
+    },
+    "94c6555cfed21b63": {
+      "id": "94c6555cfed21b63",
+      "guildId": "1272677104470982666",
+      "channelId": "1532561641793917049",
+      "userId": "513115031060348949",
+      "username": "pa5e",
+      "reason": "Aberto via Painel",
+      "claimedBy": "513115031060348949",
+      "claimedByTag": "pa5e",
+      "status": "closed",
+      "createdAt": "2026-07-31T01:32:49.368Z",
+      "closedAt": "2026-07-31T01:33:24.972Z",
+      "transcript": [
+        {
+          "authorId": "1042160375132606495",
+          "authorTag": "Roxy ® | Assistente#9560",
+          "content": "<@513115031060348949>",
+          "timestamp": "2026-07-31T01:32:49.413Z"
+        }
+      ]
+    },
+    "1dfc994469da56e0": {
+      "id": "1dfc994469da56e0",
+      "guildId": "1272677104470982666",
+      "channelId": "1532569439126556842",
+      "userId": "513115031060348949",
+      "username": "pa5e",
+      "reason": "Suporte Geral",
+      "claimedBy": "",
+      "claimedByTag": "",
+      "status": "closed",
+      "createdAt": "2026-07-31T02:03:48.320Z",
+      "closedAt": "2026-07-31T02:15:46.929Z",
+      "transcript": [
+        {
+          "authorId": "1042160375132606495",
+          "authorTag": "Roxy ® | Assistente#9560",
+          "content": "<@513115031060348949>",
+          "timestamp": "2026-07-31T02:03:48.344Z"
+        }
+      ]
+    },
+    "902be255ccc93a6b": {
+      "id": "902be255ccc93a6b",
+      "guildId": "1272677104470982666",
+      "channelId": "1535387666206425139",
+      "userId": "513115031060348949",
+      "username": "pa5e",
+      "reason": "MMEU PRODUTO CAIU",
+      "claimedBy": "",
+      "claimedByTag": "",
+      "status": "closed",
+      "createdAt": "2026-08-07T20:42:25.902Z",
+      "closedAt": "2026-08-07T20:42:49.795Z",
+      "transcript": [
+        {
+          "authorId": "1533284881029791754",
+          "authorTag": "Roxy ® | Assistente#2090",
+          "content": "<@513115031060348949>",
+          "timestamp": "2026-08-07T20:42:26.037Z"
+        },
+        {
+          "authorId": "1533284881029791754",
+          "authorTag": "Roxy ® | Assistente#2090",
+          "content": "[Embed]",
+          "timestamp": "2026-08-07T20:42:26.411Z"
+        }
+      ]
+    },
+    "c5f0f2d7cebd2fa0": {
+      "id": "c5f0f2d7cebd2fa0",
+      "guildId": "1272677104470982666",
+      "channelId": "1535388144202158201",
+      "userId": "513115031060348949",
+      "username": "pa5e",
+      "reason": "ef",
+      "claimedBy": "",
+      "claimedByTag": "",
+      "status": "closed",
+      "createdAt": "2026-08-07T20:44:19.884Z",
+      "closedAt": "2026-08-07T20:44:26.649Z",
+      "transcript": [
+        {
+          "authorId": "1533284881029791754",
+          "authorTag": "Roxy ® | Assistente#2090",
+          "content": "<@513115031060348949>",
+          "timestamp": "2026-08-07T20:44:19.998Z"
+        },
+        {
+          "authorId": "1533284881029791754",
+          "authorTag": "Roxy ® | Assistente#2090",
+          "content": "[Embed]",
+          "timestamp": "2026-08-07T20:44:20.396Z"
+        }
+      ]
+    },
+    "c179aa01e4429d39": {
+      "id": "c179aa01e4429d39",
+      "guildId": "1272677104470982666",
+      "channelId": "1535392136512667788",
+      "userId": "513115031060348949",
+      "username": "pa5e",
+      "reason": "dwdwd",
+      "claimedBy": "",
+      "claimedByTag": "",
+      "status": "closed",
+      "createdAt": "2026-08-07T21:00:11.746Z",
+      "closedAt": "2026-08-07T21:00:22.022Z",
+      "transcript": [
+        {
+          "authorId": "1533284881029791754",
+          "authorTag": "Roxy ® | Assistente#2090",
+          "content": "<@513115031060348949>",
+          "timestamp": "2026-08-07T21:00:11.878Z"
+        },
+        {
+          "authorId": "1533284881029791754",
+          "authorTag": "Roxy ® | Assistente#2090",
+          "content": "[Embed]",
+          "timestamp": "2026-08-07T21:00:12.300Z"
+        }
+      ]
+    },
+    "3482dded48f56dd1": {
+      "id": "3482dded48f56dd1",
+      "guildId": "1272677104470982666",
+      "channelId": "1535392315617579028",
+      "userId": "513115031060348949",
+      "username": "pa5e",
+      "reason": "c",
+      "claimedBy": "",
+      "claimedByTag": "",
+      "status": "open",
+      "createdAt": "2026-08-07T21:00:54.457Z",
+      "closedAt": "",
+      "transcript": []
+    }
+  }
+}

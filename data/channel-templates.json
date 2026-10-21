@@ -1,0 +1,434 @@
+{
+  "guildId": "1272677104470982666",
+  "defaultColor": "#A9F504",
+  "defaultThumbnail": "https://venoystudio.online/assets/logo.png",
+  "templates": [
+    {
+      "key": "termos",
+      "channelId": "1325461704183779460",
+      "channelName": "📕・termos",
+      "embed": {
+        "title": "📜 Venoy Store & Studio | Termos de Serviço & Garantia",
+        "description": "Seja bem-vindo ao ecossistema **Venoy**. Ao realizar qualquer compra ou solicitar serviços em nosso servidor ou loja virtual, você concorda automaticamente com as diretrizes abaixo:\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+        "color": "#A9F504",
+        "fields": [
+          {
+            "name": "⚡ 1. Entregas & Prazos",
+            "value": "• **Produtos Digitais (Store):** A maioria das entregas é imediata e automatizada pelo site após a confirmação do Pix/Cartão.\n• **Serviços Web & Dev (Studio):** O prazo de produção de sites e marcas é acordado previamente no briefing do projeto.",
+            "inline": false
+          },
+          {
+            "name": "🛡️ 2. Garantia & Suporte",
+            "value": "• Todos os nossos produtos possuem garantia de funcionamento durante o período contratado.\n• Caso encontre qualquer inconsistência, abra imediatamente um ticket em <#1523488537851199539> com o comprovante de pagamento.",
+            "inline": false
+          },
+          {
+            "name": "⚠️ 3. Regras de Conduta",
+            "value": "• Proibido desrespeitar membros da equipe ou da comunidade.\n• Proibido divulgar links de terceiros, convites ou aplicar golpes.\n• Violações graves resultarão em banimento permanente sem reembolso.",
+            "inline": false
+          },
+          {
+            "name": "💳 4. Reembolsos",
+            "value": "• Devido à natureza digital dos produtos (keys, assinaturas e métodos), reembolsos só são emitidos caso o produto apresente defeito comprovado que nossa equipe não consiga solucionar.",
+            "inline": false
+          }
+        ],
+        "image": "https://venoystudio.com/assets/images/hero-olho-quadro0.webp",
+        "footer": {
+          "text": "Venoy Store & Studio • Diretrizes Oficiais • Atualizado em 2026"
+        }
+      },
+      "buttons": [
+        {
+          "label": "Ver Termos no Site",
+          "url": "https://venoystore.sharpify.online/terms",
+          "style": "Link",
+          "emoji": "🌐"
+        },
+        {
+          "label": "Falar com Suporte",
+          "url": "https://wa.me/5521964873131",
+          "style": "Link",
+          "emoji": "💬"
+        }
+      ]
+    },
+    {
+      "key": "seja-booster",
+      "channelId": "1523488516724752455",
+      "channelName": "🚀・seja-booster",
+      "embed": {
+        "title": "🚀 Impulsione o Servidor & Ganhe Vantagens VIP",
+        "description": "Ajude a **Venoy** a crescer e desbloqueie benefícios exclusivos no servidor e descontos especiais na nossa loja!\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+        "color": "#F47FFF",
+        "fields": [
+          {
+            "name": "💎 Vantagens de Booster:",
+            "value": "• **Cargo Exclusivo:** Destaque no topo da lista com `@Venoy - Booster`.\n• **Desconto na Loja:** 10% OFF em qualquer produto digital da Venoy Store.\n• **Acesso VIP:** Sala de chat e call privada de boosters.\n• **Permissões Especiais:** Enviar imagens e usar figurinhas/emojis externos.\n• **Sorteios & Drops:** Entradas em dobro em todos os sorteios de Nitro e Keys.",
+            "inline": false
+          },
+          {
+            "name": "❓ Como impulsionar?",
+            "value": "Basta clicar na setinha ao lado do nome do servidor no topo da tela e selecionar **Impulso de Servidor**.",
+            "inline": false
+          }
+        ],
+        "image": "https://venoystudio.com/assets/images/hero-olho-quadro0.webp",
+        "footer": {
+          "text": "Venoy Store & Studio • Obrigado pelo seu apoio!"
+        }
+      },
+      "buttons": [
+        {
+          "label": "Venoy Store",
+          "url": "https://venoystore.sharpify.online/",
+          "style": "Link",
+          "emoji": "🛒"
+        }
+      ]
+    },
+    {
+      "key": "bem-vindo",
+      "channelId": "1530759852148789379",
+      "channelName": "💚・bem-vindo",
+      "embed": {
+        "title": "👋 Bem-vindo(a) ao Servidor Oficial Venoy!",
+        "description": "Você está na maior comunidade de soluções digitais, produtos premium e desenvolvimento web autoral do Brasil!\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+        "color": "#A9F504",
+        "fields": [
+          {
+            "name": "🛒 Venoy Store",
+            "value": "Assinaturas, Discord Nitro, Streaming, Jogos, Chaves Steam e Ativos Digitais com entrega rápida e preço justo.\n🔗 [Acesse o Catálogo da Store](https://venoystore.sharpify.online/)",
+            "inline": false
+          },
+          {
+            "name": "🚀 Venoy Studio",
+            "value": "Desenvolvimento de Landing Pages, Criação de Sites de Alta Performance e Identidades Visuais marcantes.\n🔗 [Conheça nosso Portfólio](https://venoystudio.online/)",
+            "inline": false
+          },
+          {
+            "name": "📌 Primeiros Passos:",
+            "value": "1. Leia as regras em <#1325461704183779460>.\n2. Veja os produtos em <#1523488524542939268>.\n3. Precisa de atendimento? Acesse <#1523488537851199539>.\n4. Participe do chat geral em <#1523488514862350406>!",
+            "inline": false
+          }
+        ],
+        "image": "https://venoystudio.com/assets/images/hero-olho-quadro0.webp",
+        "footer": {
+          "text": "Venoy • Qualidade, Confiança e Inovação"
+        }
+      },
+      "buttons": [
+        {
+          "label": "Catálogo da Loja",
+          "url": "https://venoystore.sharpify.online/",
+          "style": "Link",
+          "emoji": "🛒"
+        },
+        {
+          "label": "Site do Studio",
+          "url": "https://venoystudio.online/",
+          "style": "Link",
+          "emoji": "💻"
+        },
+        {
+          "label": "WhatsApp Oficial",
+          "url": "https://wa.me/5521964873131",
+          "style": "Link",
+          "emoji": "📱"
+        }
+      ]
+    },
+    {
+      "key": "compre-aqui",
+      "channelId": "1523488524542939268",
+      "channelName": "💚・compre-aqui",
+      "embed": {
+        "title": "🛒 Venoy Store | Como Comprar com Rapidez e Segurança",
+        "description": "Comprar na **Venoy Store** é simples, prático e 100% protegido. Você pode comprar diretamente pelo nosso site com entrega automática!\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+        "color": "#A9F504",
+        "fields": [
+          {
+            "name": "💳 Formas de Pagamento Aceitas",
+            "value": "• **Pix:** Aprovação imediata e liberação automática.\n• **Cartão de Crédito:** Parcelamento disponível na plataforma.\n• **Boleto Bancário:** Compensação bancária tradicional.",
+            "inline": false
+          },
+          {
+            "name": "⚡ Passo a Passo:",
+            "value": "1. Acesse o nosso site oficial: **[venoystore.sharpify.online](https://venoystore.sharpify.online/)**\n2. Escolha os produtos desejados e clique em Comprar.\n3. Finalize o pagamento com segurança.\n4. Receba o produto ou resgate instantâneo no seu e-mail / painel!",
+            "inline": false
+          },
+          {
+            "name": "🛡️ Precisa de ajuda com o pedido?",
+            "value": "Abra um ticket na categoria de compras em <#1523488537851199539> ou fale com nossa equipe via WhatsApp.",
+            "inline": false
+          }
+        ],
+        "image": "https://venoystudio.com/assets/images/hero-olho-quadro0.webp",
+        "footer": {
+          "text": "Venoy Store • +40.000 membros e 4.9/5.0 em avaliações"
+        }
+      },
+      "buttons": [
+        {
+          "label": "Acessar Loja Online",
+          "url": "https://venoystore.sharpify.online/",
+          "style": "Link",
+          "emoji": "🛒"
+        },
+        {
+          "label": "Ver Todos os Produtos",
+          "url": "https://venoystore.sharpify.online/catalog/all-products",
+          "style": "Link",
+          "emoji": "📦"
+        }
+      ]
+    },
+    {
+      "key": "estoque",
+      "channelId": "1523488532507791400",
+      "channelName": "📦・estoque",
+      "embed": {
+        "title": "📦 Venoy Store | Central de Estoque & Reposições",
+        "description": "Fique por dentro das novidades, reposições de estoque e status dos principais produtos da nossa loja!\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+        "color": "#00E5FF",
+        "fields": [
+          {
+            "name": "🟢 Produtos Sempre Disponíveis",
+            "value": "• Discord Nitro Mensal / Anual / Impulsos de Servidor\n• Assinaturas de Streaming (Spotify, Netflix, Disney, HBO)\n• Chaves Steam & Jogos Digitais\n• Contas & Ativos de Inteligência Artificial",
+            "inline": false
+          },
+          {
+            "name": "🔔 Como ser notificado de reposição?",
+            "value": "Fique atento às mensagens deste canal e marque o cargo de notificações para não perder promoções relâmpago!",
+            "inline": false
+          }
+        ],
+        "image": "https://venoystudio.com/assets/images/hero-olho-quadro0.webp",
+        "footer": {
+          "text": "Venoy Store • Monitoramento de Estoque 24/7"
+        }
+      },
+      "buttons": [
+        {
+          "label": "Verificar Estoque no Site",
+          "url": "https://venoystore.sharpify.online/catalog/all-categories",
+          "style": "Link",
+          "emoji": "🔍"
+        }
+      ]
+    },
+    {
+      "key": "atendimento",
+      "channelId": "1523488537851199539",
+      "channelName": "🎫・atendimento",
+      "embed": {
+        "title": "🎫 Venoy | Central de Atendimento & Suporte ao Cliente",
+        "description": "Precisa de suporte com um produto comprado, dúvidas antes da compra ou orçamento de projetos web para o **Venoy Studio**?\n\n**Selecione o botão abaixo para abrir seu atendimento exclusivo!**\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+        "color": "#A9F504",
+        "fields": [
+          {
+            "name": "⏰ Horário de Atendimento:",
+            "value": "• **Segunda a Sábado:** 08:00 às 22:00\n• **Domingos e Feriados:** Plantão de Vendas",
+            "inline": true
+          },
+          {
+            "name": "⚡ Categorias:",
+            "value": "• 🛒 Dúvidas de Compra\n• 📦 Entrega e Resgate\n• 💻 Orçamento Studio (Sites)\n• ❓ Dúvidas Gerais",
+            "inline": true
+          }
+        ],
+        "image": "https://venoystudio.com/assets/images/hero-olho-quadro0.webp",
+        "footer": {
+          "text": "Venoy Ticket System • Atendimento humanizado e rápido"
+        }
+      },
+      "ticketTrigger": true
+    },
+    {
+      "key": "avaliacoes",
+      "channelId": "1523488562287214743",
+      "channelName": "⭐・avaliações",
+      "embed": {
+        "title": "⭐ Venoy Store | Avaliações & Feedbacks de Clientes",
+        "description": "Sua opinião é fundamental para nós! Já comprou na loja ou contratou um site no Studio? **Deixe sua avaliação e ajude outros membros!**\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+        "color": "#FFD700",
+        "fields": [
+          {
+            "name": "🏆 Nota Média: 4.9 / 5.0",
+            "value": "Centenas de clientes atendidos com entrega comprovada, garantia ativa e procedência 100% segura.",
+            "inline": false
+          },
+          {
+            "name": "✍️ Como avaliar?",
+            "value": "Envie sua mensagem neste canal informando:\n1. Produto ou serviço adquirido\n2. Sua nota de 1 a 5 estrelas ⭐\n3. Breve comentário sobre sua experiência com nossa equipe!",
+            "inline": false
+          }
+        ],
+        "image": "https://venoystudio.com/assets/images/hero-olho-quadro0.webp",
+        "footer": {
+          "text": "Venoy Store • Confiança comprovada por quem já comprou"
+        }
+      },
+      "buttons": [
+        {
+          "label": "Ver Avaliações no Site",
+          "url": "https://venoystore.sharpify.online/#feedbacks-section",
+          "style": "Link",
+          "emoji": "⭐"
+        }
+      ]
+    },
+    {
+      "key": "venoy-studio",
+      "channelId": "1523488541936586842",
+      "channelName": "🤝・venoy-studio",
+      "embed": {
+        "title": "🚀 Venoy Studio | Sites de Alta Conversão, Branding & Código Autoral",
+        "description": "Criamos landing pages, lojas virtuais e plataformas web de altíssima performance para empresas, criadores e infoprodutores.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+        "color": "#A9F504",
+        "fields": [
+          {
+            "name": "⚡ Carregamento em menos de 1 segundo",
+            "value": "Engenharia moderna, código limpo, SEO e GEO avançados para posicionar sua marca no Google e IAs.",
+            "inline": false
+          },
+          {
+            "name": "💎 Nossos Serviços:",
+            "value": "• **Landing Pages de Alta Conversão:** Estruturadas para maximizar vendas e leads.\n• **Identidade Visual & Branding:** Logos e design de alto padrão autoral.\n• **Sistemas & Bots Sob Medida:** Automações em Discord, WhatsApp e APIs.",
+            "inline": false
+          },
+          {
+            "name": "📈 Resultados Comprovados:",
+            "value": "• +79 projetos no ar com performance nota máxima no Google PageSpeed.",
+            "inline": false
+          }
+        ],
+        "image": "https://venoystudio.com/assets/images/hero-olho-quadro0.webp",
+        "footer": {
+          "text": "Venoy Studio • Criatividade que se conecta • Paulo Venoy"
+        }
+      },
+      "buttons": [
+        {
+          "label": "Conhecer o Studio",
+          "url": "https://venoystudio.online/",
+          "style": "Link",
+          "emoji": "🌐"
+        },
+        {
+          "label": "Solicitar Orçamento no WhatsApp",
+          "url": "https://wa.me/5521964873131",
+          "style": "Link",
+          "emoji": "💬"
+        }
+      ]
+    },
+    {
+      "key": "seja-parceiro",
+      "channelId": "1523488519970881556",
+      "channelName": "💼・seja-parceiro",
+      "embed": {
+        "title": "🤝 Venoy | Programa Oficial de Parcerias & Divulgação",
+        "description": "Tem um servidor no Discord, canal no YouTube, perfil no TikTok ou comunidade engajada? Junte-se à **Venoy** e cresça conosco!\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+        "color": "#3B82F6",
+        "fields": [
+          {
+            "name": "📌 Requisitos Mínimos:",
+            "value": "• **Servidores Discord:** Mínimo de 300 membros ativos e comunidade limpa.\n• **Criadores de Conteúdo:** Mínimo de 1.000 inscritos/seguidores com engajamento real.\n• Compromisso mútuo e divulgação recíproca.",
+            "inline": false
+          },
+          {
+            "name": "🎁 Benefícios para Parceiros:",
+            "value": "• Divulgação do seu projeto em nosso canal de parcerias.\n• Cargo exclusivo de `@Venoy - Partner`.\n• Comissões e brindes exclusivos para criadores de destaque.",
+            "inline": false
+          },
+          {
+            "name": "📩 Como solicitar?",
+            "value": "Abra um ticket na categoria **Parcerias** em <#1523488537851199539> com o link e detalhes da sua comunidade.",
+            "inline": false
+          }
+        ],
+        "image": "https://venoystudio.com/assets/images/hero-olho-quadro0.webp",
+        "footer": {
+          "text": "Venoy Parcerias • Conectando comunidades"
+        }
+      },
+      "buttons": [
+        {
+          "label": "Solicitar Parceria",
+          "url": "https://wa.me/5521964873131",
+          "style": "Link",
+          "emoji": "💼"
+        }
+      ]
+    },
+    {
+      "key": "n1tro-l1nk",
+      "channelId": "1523488564577566830",
+      "channelName": "🛒・n1tro-l1nk",
+      "embed": {
+        "title": "💎 Discord Nitro | Mensal & Anual com o Melhor Preço",
+        "description": "Turbine seu perfil com emojis animados, banners personalizados, transmissões em 4K e 2 impulsos de servidor!\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+        "color": "#5865F2",
+        "fields": [
+          {
+            "name": "🚀 Vantagens do Nitro:",
+            "value": "• 2 Impulsos de Servidor inclusos\n• Emojis e figurinhas em qualquer servidor\n• Uploads de até 500MB e streaming em HD 60fps\n• Emblema exclusivo de assinante",
+            "inline": false
+          },
+          {
+            "name": "📦 Como resgatar:",
+            "value": "Compre pelo site com aprovação instantânea ou abra um ticket de compra com nossa equipe.",
+            "inline": false
+          }
+        ],
+        "image": "https://venoystudio.com/assets/images/hero-olho-quadro0.webp",
+        "footer": {
+          "text": "Venoy Store • Entrega 100% Segura e Garantida"
+        }
+      },
+      "buttons": [
+        {
+          "label": "Comprar Nitro na Loja",
+          "url": "https://venoystore.sharpify.online/catalog/category/discord",
+          "style": "Link",
+          "emoji": "🛒"
+        }
+      ]
+    },
+    {
+      "key": "streamings",
+      "channelId": "1523488519010390067",
+      "channelName": "⭐・sp0tify",
+      "embed": {
+        "title": "🎵 Spotify Premium | Músicas Sem Anúncios & Offline",
+        "description": "Ouça suas músicas favoritas sem interrupções, pule faixas ilimitadas e baixe playlists para ouvir sem internet!\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+        "color": "#1DB954",
+        "fields": [
+          {
+            "name": "✨ Benefícios do Plano Premium:",
+            "value": "• Zero anúncios publicitários\n• Modo offline (baixe suas músicas)\n• Áudio em qualidade máxima (320kbps)\n• Suporte para celular, PC, TV e console",
+            "inline": false
+          },
+          {
+            "name": "🛡️ Garantia Total:",
+            "value": "Suporte garantido durante todo o período da assinatura contratada.",
+            "inline": false
+          }
+        ],
+        "image": "https://venoystudio.com/assets/images/hero-olho-quadro0.webp",
+        "footer": {
+          "text": "Venoy Store • Assinaturas Premium & Streaming"
+        }
+      },
+      "buttons": [
+        {
+          "label": "Comprar Spotify na Loja",
+          "url": "https://venoystore.sharpify.online/catalog/category/assinaturas",
+          "style": "Link",
+          "emoji": "🛒"
+        }
+      ]
+    }
+  ]
+}

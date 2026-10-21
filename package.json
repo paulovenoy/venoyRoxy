@@ -1,25 +1,36 @@
 {
-  "name": "venoy-roxy",
+  "name": "discord-bot-dashboard",
   "version": "1.0.0",
-  "description": "Bot multifuncional para Discord com comandos de moderação, música e painel de controle web.",
-  "main": "src/index.js",
+  "private": true,
+  "description": "Bot Discord moderno com slash commands, dashboard OAuth2 e configuração por servidor.",
   "type": "module",
-  "scripts": {
-    "start": "node src/index.js",
-    "dev": "node --watch src/index.js"
+  "engines": {
+    "node": ">=24.17.0"
   },
-  "keywords": [
-    "discord-bot",
-    "discordjs",
-    "dashboard",
-    "music",
-    "moderation"
-  ],
-  "author": "Paulo Venoy",
-  "license": "MIT",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "deploy": "tsx src/deploy-commands.ts",
+    "build": "tsc",
+    "prestart": "npm run build",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "audit": "tsx src/audit-server.ts",
+    "post-templates": "tsx src/scripts/post-templates.ts",
+    "test-templates": "tsx src/scripts/post-templates.ts --dry-run"
+  },
   "dependencies": {
-    "discord.js": "^14.16.3",
-    "dotenv": "^16.4.5",
-    "express": "^4.21.0"
+    "@discordjs/voice": "^0.19.2",
+    "discord.js": "^14.27.0",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.6.1",
+    "helmet": "^8.3.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.13.3",
+    "tsx": "^4.23.1",
+    "typescript": "^7.0.2"
   }
 }
