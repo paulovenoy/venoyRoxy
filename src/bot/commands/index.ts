@@ -43,7 +43,7 @@ import { userCommand } from './user.js';
 import { trabalhar } from './work.js';
 import { templateCommand } from './template.js';
 import { call } from './call.js';
-import { musica } from './music.js';
+import { niveis } from './levels.js';
 import { dado, duelo, escolher } from './play.js';
 
 export const commands: BotCommand[] = [
@@ -92,7 +92,7 @@ export const commands: BotCommand[] = [
   status,
   suporte,
   call,
-  musica,
+  niveis,
   dado,
   duelo,
   escolher,

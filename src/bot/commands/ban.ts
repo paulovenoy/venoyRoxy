@@ -1,3 +1,4 @@
+import { roxyEmbedColor } from '../../lib/brand.js';
 import {
   SlashCommandBuilder,
   EmbedBuilder,
@@ -57,7 +58,7 @@ export const ban: BotCommand = {
     });
 
     const embed = new EmbedBuilder()
-      .setColor('#ED4245')
+      .setColor(roxyEmbedColor)
       .setTitle('🔨 Membro Banido')
       .setDescription(
         `**Usuário:** ${targetUser.tag} (\`${targetUser.id}\`)\n` +

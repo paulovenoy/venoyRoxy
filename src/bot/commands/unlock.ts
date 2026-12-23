@@ -1,3 +1,4 @@
+import { roxyEmbedColor } from '../../lib/brand.js';
 import {
   SlashCommandBuilder,
   EmbedBuilder,
@@ -47,7 +48,7 @@ export const destrancar: BotCommand = {
       const settings = context.store.get(interaction.guildId);
 
       const embed = new EmbedBuilder()
-        .setColor('#57F287')
+        .setColor(roxyEmbedColor)
         .setTitle('🔓 Canal Destrancado')
         .setDescription(`O canal ${canal} foi destrancado por ${interaction.user}.`)
         .setTimestamp();

@@ -3,7 +3,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, SlashComman
 import type { Interaction } from 'discord.js';
 import type { BotCommand, CommandContext, HexColor } from '../../types.js';
 import { cardMessage, cardText, roxyCard } from '../cards.js';
-import { roxyBlue } from '../../lib/brand.js';
+import { roxyEmbedColor } from '../../lib/brand.js';
 
 export const dado: BotCommand = {
   key: 'dado', inDirectMessages: true,
@@ -15,7 +15,7 @@ export const dado: BotCommand = {
     const count = interaction.options.getInteger('quantidade') ?? 1;
     const rolls = Array.from({ length: count }, () => randomInt(1, sides + 1));
     const sum = rolls.reduce((a, b) => a + b, 0);
-    const color = interaction.guildId ? store.get(interaction.guildId).defaultEmbedColor : roxyBlue;
+    const color = interaction.guildId ? store.get(interaction.guildId).defaultEmbedColor : roxyEmbedColor;
     const card = roxyCard(color, '🎲 Rolagem de dados', `**${count}d${sides}** · ${cardText(interaction.user.displayName)}`)
       .addTextDisplayComponents((text) => text.setContent(`**Rolagens** ${rolls.join(' · ')}\n**Total** ${sum}`));
     await interaction.reply(cardMessage(card));
@@ -33,7 +33,7 @@ export const escolher: BotCommand = {
       return;
     }
     const choice = choices[randomInt(choices.length)]!;
-    const color = interaction.guildId ? store.get(interaction.guildId).defaultEmbedColor : roxyBlue;
+    const color = interaction.guildId ? store.get(interaction.guildId).defaultEmbedColor : roxyEmbedColor;
     const card = roxyCard(color, 'Escolha da Roxy', `Sorteio entre ${choices.length} opções`)
       .addTextDisplayComponents((text) => text.setContent(`**${cardText(choice, 320)}**`));
     await interaction.reply(cardMessage(card));

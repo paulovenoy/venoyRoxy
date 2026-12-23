@@ -85,8 +85,8 @@ export const config: BotCommand = {
     .addSubcommand((sub) =>
       sub
         .setName('cor')
-        .setDescription('Define a cor padrão dos cartões (ex: #148AFF)')
-        .addStringOption((opt) => opt.setName('hex').setDescription('Código hexadecimal (ex: #148AFF)').setRequired(true)),
+        .setDescription('Define a cor padrão dos cartões (ex: #242429)')
+        .addStringOption((opt) => opt.setName('hex').setDescription('Código hexadecimal (ex: #242429)').setRequired(true)),
     )
     .addSubcommand((sub) =>
       sub
@@ -203,13 +203,14 @@ export const config: BotCommand = {
     if (subcommand === 'cor') {
       const hex = interaction.options.getString('hex', true);
       if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) {
-        await interaction.editReply({ content: '❌ Use uma cor hexadecimal, por exemplo `#148AFF`.' });
+        await interaction.editReply({ content: '❌ Use uma cor hexadecimal, por exemplo `#242429`.' });
         return;
       }
 
       await context.store.update(guildId, (curr) => ({
         ...curr,
         defaultEmbedColor: hex.toUpperCase() as `#${string}`,
+        embedColorCustomized: true,
       }));
 
       const updated = context.store.get(guildId);

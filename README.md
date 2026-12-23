@@ -104,10 +104,12 @@ Em `/ajuda`, escolha uma categoria no menu e abra o guia de qualquer comando dis
 
 O cartão de `/roblox` tem abas para perfil, avatar de corpo inteiro, itens em uso, experiências criadas e favoritas, grupos, inventário de avatar e colecionáveis. As listas maiores têm botões de página. O inventário é consultado apenas quando o Roblox informa que ele é público.
 
-## Voz, música e jogos
+## Cargos de XP, voz e jogos
+
+- **`/niveis instalar`** cria o separador **────✦ LEVELS** e 12 cargos, de **Iniciante (0–10)** até **Al Capone (111–120)**. A Roxy atualiza o cargo quando o membro entra ou ganha XP. O último cargo também vale acima de 120.
+- **`/niveis personalizar`** altera nome, cor e nível inicial de uma faixa. **`/niveis sincronizar`** aplica a progressão a participantes existentes. **`/niveis publicar`** cria ou atualiza a vitrine **#cargos-xp** na categoria **────✦ LEVELS**. A criação dos cargos exige **Gerenciar cargos** e o cargo da Roxy acima das faixas.
 
 - **`/call criar nome:Lobby privada:true`** cria uma sala de voz temporária. **`/call convidar`** libera o acesso de um membro e envia o link por DM quando possível. **`/call fechar`** encerra a sala. O bot precisa de **Gerenciar canais** e, para convites privados, de permissão para editar os acessos do canal. Salas sem pessoas são removidas após cinco minutos.
-- **`/musica demo`** toca a vinheta original da Roxy. **`/musica tocar`** aceita um anexo de áudio do Discord de até 20 MB. Entre na call e use a fila, pausa, retomada, pulo e parada. A fila aceita até 10 faixas, cada uma com até 15 minutos de reprodução. MP3, M4A, WAV e outros formatos usam FFmpeg, configurado via APT na Discloud. OGG e WebM já codificados com Opus funcionam mesmo sem FFmpeg.
 - **`/dado`**, **`/escolher`** e **`/duelo`** adicionam rolagem de dados, escolha aleatória e pedra, papel ou tesoura. A central **`/ajuda`** agrupa os comandos por tema e mostra sugestões ao digitar o nome de um comando.
 
 Use `/roblox perfil:Roblox`, digite `roblox @Roblox` na DM da Roxy ou abra **Consultar Roblox** no painel. A busca aceita @username, ID e link de perfil, e exibe dados públicos. `/painel` abre o dashboard, `/status` exibe a conexão e `/suporte` orienta sobre tickets. Na DM, digite `menu` para voltar ao atendimento.

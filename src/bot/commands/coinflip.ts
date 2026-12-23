@@ -1,3 +1,4 @@
+import { roxyEmbedColor } from '../../lib/brand.js';
 import { SlashCommandBuilder, EmbedBuilder, InteractionContextType, MessageFlags } from 'discord.js';
 import type { BotCommand } from '../../types.js';
 
@@ -38,7 +39,7 @@ export const coinflip: BotCommand = {
     if (won) {
       await context.economyStore.addCoins(interaction.guildId, interaction.user.id, bet);
       const embed = new EmbedBuilder()
-        .setColor('#57F287')
+        .setColor(roxyEmbedColor)
         .setTitle('🪙 Cara ou Coroa — VOCÊ GANHOU!')
         .setDescription(
           `A moeda deu **${result.toUpperCase()}**!\n` +
@@ -50,7 +51,7 @@ export const coinflip: BotCommand = {
     } else {
       await context.economyStore.removeCoins(interaction.guildId, interaction.user.id, bet);
       const embed = new EmbedBuilder()
-        .setColor('#ED4245')
+        .setColor(roxyEmbedColor)
         .setTitle('🪙 Cara ou Coroa — VOCÊ PERDEU!')
         .setDescription(
           `A moeda deu **${result.toUpperCase()}**!\n` +

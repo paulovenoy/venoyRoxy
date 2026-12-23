@@ -4,7 +4,7 @@ import {
 } from 'discord.js';
 import type { ColorResolvable } from 'discord.js';
 
-export { roxyBlue } from '../lib/brand.js';
+export { roxyEmbedColor } from '../lib/brand.js';
 export const numberPt = new Intl.NumberFormat('pt-BR');
 
 export function cardText(value: string, limit = 160): string {

@@ -1,9 +1,9 @@
 import { fileURLToPath } from 'node:url';
 
-export const roxyBlue = '#148AFF';
+export const roxyEmbedColor = '#242429';
 export const roxyBanner = {
-  path: fileURLToPath(new URL('../../public/roxy-banner.png', import.meta.url)),
-  name: 'roxy-banner.png',
+  path: fileURLToPath(new URL('../../public/roxy-banner-wide.png', import.meta.url)),
+  name: 'roxy-banner-wide.png',
   alt: 'Olá, eu sou o Roxy, o assistente da Venoy.',
 };
 export const venoyLogo = {

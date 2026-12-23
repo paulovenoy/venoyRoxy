@@ -1,3 +1,4 @@
+import { roxyEmbedColor } from '../../lib/brand.js';
 import {
   SlashCommandBuilder,
   EmbedBuilder,
@@ -52,7 +53,7 @@ export const trancar: BotCommand = {
       const settings = context.store.get(interaction.guildId);
 
       const embed = new EmbedBuilder()
-        .setColor('#ED4245')
+        .setColor(roxyEmbedColor)
         .setTitle('🔒 Canal Trancado')
         .setDescription(`O canal ${canal} foi trancado por ${interaction.user}.\n**Motivo:** ${reason}`)
         .setTimestamp();

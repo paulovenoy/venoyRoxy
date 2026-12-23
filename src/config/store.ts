@@ -2,6 +2,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { createDefaultSettings } from './defaults.js';
 import type { GuildSettings } from '../types.js';
+import { roxyEmbedColor } from '../lib/brand.js';
 
 interface ConfigDatabase {
   guilds: Record<string, GuildSettings>;
@@ -41,6 +42,12 @@ export class ConfigStore {
     const merged: GuildSettings = {
       ...defaults,
       ...existing,
+      defaultEmbedColor: existing.embedColorCustomized ? existing.defaultEmbedColor ?? roxyEmbedColor : roxyEmbedColor,
+      commands: {
+        ...defaults.commands,
+        ...Object.fromEntries(Object.keys(defaults.commands).filter((key) => key in (existing.commands ?? {}))
+          .map((key) => [key, existing.commands[key as keyof GuildSettings['commands']]])),
+      },
       welcome: {
         ...defaults.welcome,
         ...(existing.welcome ?? {}),
@@ -52,10 +59,6 @@ export class ConfigStore {
       ticket: {
         ...defaults.ticket,
         ...(existing.ticket ?? {}),
-      },
-      commands: {
-        ...defaults.commands,
-        ...(existing.commands ?? {}),
       },
     };
 

@@ -15,7 +15,7 @@ export const userCommand: BotCommand = {
     const member = await guild.members.fetch(user.id).catch(() => null);
     const avatar = member?.displayAvatarURL({ size: 512 }) ?? user.displayAvatarURL({ size: 512 });
     const settings = store.get(guild.id);
-    const color = member && member.displayColor ? member.displayHexColor : settings.defaultEmbedColor;
+    const color = settings.defaultEmbedColor;
     const card = roxyCard(color, cardText(member?.displayName ?? user.displayName), `@${cardText(user.username)} · ${user.bot ? 'Aplicativo' : 'Conta Discord'}`, avatar);
     const date = (ms: number) => `<t:${Math.floor(ms / 1000)}:D>`;
     const roles = member?.roles.cache.filter((role) => role.id !== guild.id).sort((a, b) => b.position - a.position);

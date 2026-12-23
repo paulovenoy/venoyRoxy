@@ -1,6 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, SlashCommandBuilder } from 'discord.js';
 import type { BotCommand } from '../../types.js';
 import { xpForNextLevel } from '../../config/level-store.js';
+import { xpRankAt } from '../../config/xp-ranks.js';
 import { cardMessage, cardText, numberPt, roxyCard } from '../cards.js';
 
 export const rank: BotCommand = {
@@ -16,6 +17,8 @@ export const rank: BotCommand = {
     const settings = context.store.get(guild.id);
     const { level, xp, totalMessages } = context.levelStore.get(guild.id, target.id);
     const rank = context.levelStore.getUserRank(guild.id, target.id);
+    const xpRole = settings.xpRoles.enabled ? xpRankAt(settings.xpRoles.ranks, level) : undefined;
+    const nextRole = xpRole ? settings.xpRoles.ranks.find((entry) => entry.minLevel > level) : undefined;
     const levelStart = xpForNextLevel(level);
     const levelFinish = xpForNextLevel(level + 1);
     const earned = Math.max(0, xp - levelStart);
@@ -36,6 +39,11 @@ export const rank: BotCommand = {
       ].join('\n')),
       (text) => text.setContent(`**${numberPt.format(xp)} XP** acumulados · **${numberPt.format(totalMessages)}** mensagens com XP`),
     );
+
+    if (xpRole) {
+      card.addTextDisplayComponents((text) => text.setContent(`**Faixa de XP** ${cardText(xpRole.name)}`
+        + (nextRole ? ` · **Próxima faixa** ${cardText(nextRole.name)} no nível ${nextRole.minLevel}` : ' · Faixa máxima alcançada')));
+    }
 
     if (settings.commands.top) {
       card.addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(

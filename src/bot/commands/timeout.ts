@@ -1,3 +1,4 @@
+import { roxyEmbedColor } from '../../lib/brand.js';
 import {
   SlashCommandBuilder,
   EmbedBuilder,
@@ -59,7 +60,7 @@ export const castigo: BotCommand = {
     await member.timeout(durationMs, `${reason} | Aplicado por ${interaction.user.tag}`);
 
     const embed = new EmbedBuilder()
-      .setColor('#F5A623')
+      .setColor(roxyEmbedColor)
       .setTitle('🔇 Membro em Castigo')
       .setDescription(
         `**Usuário:** ${targetUser.tag} (\`${targetUser.id}\`)\n` +

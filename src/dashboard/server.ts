@@ -1,3 +1,4 @@
+import { roxyEmbedColor } from '../lib/brand.js';
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import {
@@ -468,6 +469,7 @@ export function createDashboardServer(
         logs: { enabled: logsEnabled, channelId: parsed.data.logsChannelId },
         autoRoleId: parsed.data.autoRoleId,
         defaultEmbedColor: parsed.data.defaultEmbedColor.toUpperCase() as HexColor,
+        embedColorCustomized: true,
         antiInvite,
         suggestionsChannelId: parsed.data.suggestionsChannelId ?? currentSettings.suggestionsChannelId,
         announcementChannelId: currentSettings.announcementChannelId,
@@ -532,7 +534,7 @@ export function createDashboardServer(
       }
 
       const settings = store.get(guildId);
-      const color = settings.defaultEmbedColor || '#9CDF05';
+      const color = settings.defaultEmbedColor || roxyEmbedColor;
 
       if (presetType === 'rules') {
         const embed = new EmbedBuilder()
@@ -696,7 +698,7 @@ export function createDashboardServer(
       const verifyUrl = `${env.DISCORD_REDIRECT_URI.replace('/auth/discord/callback', '/verify')}`;
 
       const embed = new EmbedBuilder()
-        .setColor(settings.defaultEmbedColor || '#9CDF05')
+        .setColor(settings.defaultEmbedColor || roxyEmbedColor)
         .setTitle('🔐 Venoy | Painel de Verificação de Conta')
         .setDescription(
           `Bem-vindo(a) ao **${guild.name}**!\n\n` +

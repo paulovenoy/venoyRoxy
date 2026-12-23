@@ -1,3 +1,4 @@
+import { roxyEmbedColor } from '../../lib/brand.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, SlashCommandBuilder } from 'discord.js';
 import type { BotCommand } from '../../types.js';
 import { dashboardUrl, supportInstructions, takePrivateCooldown } from '../private-assistant.js';
@@ -61,7 +62,7 @@ export const status: BotCommand = {
   async execute(interaction) {
     const { client } = interaction;
     const ping = client.ws.ping;
-    const embed = new EmbedBuilder().setColor('#9CDF05').setTitle('Status da Roxy')
+    const embed = new EmbedBuilder().setColor(roxyEmbedColor).setTitle('Status da Roxy')
       .addFields({ name: 'Discord', value: client.isReady() ? 'Conectado' : 'Reconectando', inline: true });
     if (ping >= 0) embed.addFields({ name: 'Latência', value: `${Math.round(ping)} ms`, inline: true });
     if (client.readyTimestamp) embed.addFields({ name: 'Online desde', value: `<t:${Math.floor(client.readyTimestamp / 1000)}:R>`, inline: true });

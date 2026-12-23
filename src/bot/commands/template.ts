@@ -1,3 +1,4 @@
+import { roxyEmbedColor } from '../../lib/brand.js';
 import {
   ActionRowBuilder,
   ButtonBuilder,
@@ -74,7 +75,7 @@ export const templateCommand: BotCommand = {
         .join('\n');
 
       const embed = new EmbedBuilder()
-        .setColor('#A9F504')
+        .setColor(roxyEmbedColor)
         .setTitle('📋 Templates Oficiais Venoy')
         .setDescription(
           `Aqui estão os templates configurados no arquivo \`data/channel-templates.json\`:\n\n${list}\n\n*Use \`/template enviar [chave]\` para postar individualmente ou \`/template todos\` para sincronizar tudo.*`,
@@ -108,9 +109,8 @@ export const templateCommand: BotCommand = {
         return;
       }
 
-      const colorHex = (template.embed.color || config.defaultColor || '#A9F504') as `#${string}`;
       const embed = new EmbedBuilder()
-        .setColor(colorHex)
+        .setColor(context.store.get(interaction.guild.id).defaultEmbedColor)
         .setTitle(template.embed.title)
         .setDescription(template.embed.description)
         .setTimestamp();
@@ -174,9 +174,8 @@ export const templateCommand: BotCommand = {
         const channel = await interaction.guild.channels.fetch(t.channelId).catch(() => null);
         if (!channel || !(channel instanceof TextChannel)) continue;
 
-        const colorHex = (t.embed.color || config.defaultColor || '#A9F504') as `#${string}`;
         const embed = new EmbedBuilder()
-          .setColor(colorHex)
+          .setColor(context.store.get(interaction.guild.id).defaultEmbedColor)
           .setTitle(t.embed.title)
           .setDescription(t.embed.description)
           .setTimestamp();

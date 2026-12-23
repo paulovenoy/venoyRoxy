@@ -1,5 +1,6 @@
 import { commandKeys, type GuildSettings } from '../types.js';
-import { roxyBlue } from '../lib/brand.js';
+import { roxyEmbedColor } from '../lib/brand.js';
+import { defaultXpRoles } from './xp-ranks.js';
 
 export function createDefaultSettings(guildId: string): GuildSettings {
   return {
@@ -16,7 +17,8 @@ export function createDefaultSettings(guildId: string): GuildSettings {
       channelId: '',
     },
     autoRoleId: '',
-    defaultEmbedColor: roxyBlue,
+    defaultEmbedColor: roxyEmbedColor,
+    xpRoles: defaultXpRoles(),
     antiInvite: false,
     suggestionsChannelId: '',
     announcementChannelId: '',

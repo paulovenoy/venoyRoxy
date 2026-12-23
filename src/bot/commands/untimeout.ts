@@ -1,3 +1,4 @@
+import { roxyEmbedColor } from '../../lib/brand.js';
 import {
   SlashCommandBuilder,
   EmbedBuilder,
@@ -49,7 +50,7 @@ export const descastigo: BotCommand = {
     await member.timeout(null, `Castigo removido por ${interaction.user.tag}`);
 
     const embed = new EmbedBuilder()
-      .setColor('#57F287')
+      .setColor(roxyEmbedColor)
       .setTitle('🔊 Castigo Removido')
       .setDescription(`O castigo do membro **${targetUser.tag}** foi removido por ${interaction.user}.`)
       .setTimestamp();

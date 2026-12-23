@@ -4,16 +4,16 @@ import {
 import type { ChatInputCommandInteraction, Interaction, StringSelectMenuInteraction } from 'discord.js';
 import { commands } from './index.js';
 import { roxyBanner, venoyLogo } from '../../lib/brand.js';
-import { cardMessage, cardText, roxyCard, roxyBlue } from '../cards.js';
+import { cardMessage, cardText, roxyCard, roxyEmbedColor } from '../cards.js';
 import type { BotCommand, CommandContext, CommandKey } from '../../types.js';
 
 const sections = [
   { id: 'utilidades', label: 'Utilidades', emoji: '🧰', summary: 'Perfis, Roblox e status da Roxy.', keys: ['ajuda', 'painel', 'ping', 'status', 'roblox', 'avatar', 'usuario', 'servidor'] },
   { id: 'comunidade', label: 'Comunidade', emoji: '📣', summary: 'Enquetes, sorteios, avisos e sugestões.', keys: ['sugestao', 'enquete', 'sorteio', 'anunciar', 'embed', 'template', 'falar', 'dm', 'cleardm'] },
   { id: 'suporte', label: 'Suporte', emoji: '🎫', summary: 'Atendimento e gestão de tickets.', keys: ['suporte', 'ticket'] },
-  { id: 'progresso', label: 'Níveis e economia', emoji: '📊', summary: 'Ranking, experiência e RoxyCoins.', keys: ['rank', 'top', 'daily', 'saldo', 'pay', 'trabalhar', 'roubar', 'coinflip', 'gerargift', 'resgatargift'] },
+  { id: 'progresso', label: 'Níveis e economia', emoji: '📊', summary: 'Ranking, cargos de XP e RoxyCoins.', keys: ['rank', 'top', 'niveis', 'daily', 'saldo', 'pay', 'trabalhar', 'roubar', 'coinflip', 'gerargift', 'resgatargift'] },
   { id: 'moderacao', label: 'Moderação', emoji: '🛡️', summary: 'Configuração, canais, cargos e membros.', keys: ['config', 'ban', 'kick', 'castigo', 'descastigo', 'trancar', 'destrancar', 'lentidao', 'limpar', 'gerarkey', 'resgatarkey'] },
-  { id: 'voz', label: 'Voz e música', emoji: '🎧', summary: 'Salas temporárias, música e fila de áudio.', keys: ['call', 'musica'] },
+  { id: 'voz', label: 'Salas de voz', emoji: '🎧', summary: 'Calls temporárias e convites para membros.', keys: ['call'] },
   { id: 'diversao', label: 'Diversão', emoji: '🎲', summary: 'Desafios, dados e brincadeiras para o grupo.', keys: ['ship', 'abracar', 'beijar', '8ball', 'dado', 'escolher', 'duelo'] },
 ] satisfies Array<{ id: string; label: string; emoji: string; summary: string; keys: CommandKey[] }>;
 
@@ -68,7 +68,7 @@ function buildHelp(interaction: HelpInteraction, store: CommandContext['store'],
     : entry.id === sectionId);
   const home = !exact && !section;
   const banner = home ? { url: 'attachment://' + roxyBanner.name, alt: roxyBanner.alt } : undefined;
-  const card = roxyCard(roxyBlue, exact ? `/${exact.name}` : section?.label ?? 'Central da Roxy',
+  const card = roxyCard(roxyEmbedColor, exact ? `/${exact.name}` : section?.label ?? 'Central da Roxy',
     exact ? exact.description : section?.summary ?? `${available.size} comandos disponíveis ${interaction.inGuild() ? 'neste servidor' : 'na sua DM'}.`,
     'attachment://' + venoyLogo.name, banner);
 

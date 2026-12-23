@@ -6,6 +6,7 @@ import type { KeyStore } from './config/key-store.js';
 import type { EconomyStore } from './config/economy-store.js';
 import type { GiftStore } from './config/gift-store.js';
 import type { LevelStore } from './config/level-store.js';
+import type { XpRoleSettings } from './config/xp-ranks.js';
 
 import type { VerificationStore } from './config/verification-store.js';
 
@@ -55,7 +56,7 @@ export const commandKeys = [
   'suporte',
   'status',
   'call',
-  'musica',
+  'niveis',
   'dado',
   'escolher',
   'duelo',
@@ -125,11 +126,13 @@ export interface GuildSettings {
   };
   autoRoleId: string;
   defaultEmbedColor: HexColor;
+  embedColorCustomized?: boolean;
   antiInvite: boolean;
   suggestionsChannelId: string;
   announcementChannelId: string;
   pixKey: string;
   levelSystem: LevelSettings;
+  xpRoles: XpRoleSettings;
   ticket: TicketSettings;
   commands: Record<CommandKey, boolean>;
   updatedAt: string;

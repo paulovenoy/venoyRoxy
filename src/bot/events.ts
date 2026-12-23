@@ -1,3 +1,4 @@
+import { roxyEmbedColor } from '../lib/brand.js';
 import {
   ActionRowBuilder,
   ButtonBuilder,
@@ -34,10 +35,9 @@ import { handlePrivateInteraction, handlePrivateMessage } from './private-assist
 import { handleRobloxCard } from './roblox-card.js';
 import { handleCommandSearch, handleHelpMenu } from './commands/help.js';
 import { handleRanking } from './commands/top.js';
-import { handleMusicControl } from './commands/music.js';
 import { handleDuel } from './commands/play.js';
-import { music } from './music.js';
 import { voiceRooms } from './voice-rooms.js';
+import { syncXpRole } from './xp-roles.js';
 import { buildTicketControlEmbed } from './commands/ticket.js';
 import type { CommandContext } from '../types.js';
 
@@ -127,7 +127,7 @@ function generateAiTicketReply(reason: string, username: string): EmbedBuilder {
   }
 
   return new EmbedBuilder()
-    .setColor('#9CDF05')
+    .setColor(roxyEmbedColor)
     .setTitle('🤖 Atendimento Automático IA Roxy')
     .setDescription(aiContent)
     .setFooter({ text: 'Assistente Virtual Intuitiva • Se resolvido, use o botão de Fechar' })
@@ -176,8 +176,10 @@ export function registerEvents(
 
   // 💬 2. Message Listener (Anti-Invite + Sistema de Leveling XP)
   client.on(Events.VoiceStateUpdate, (previous, current) => {
-    music.voiceChanged(previous, current);
     void voiceRooms.voiceChanged(previous, current).catch((error) => logger.warn('Não foi possível acompanhar a call temporária.', error));
+  });
+  client.on(Events.GuildMemberAdd, (member) => {
+    void syncXpRole(member, store, levelStore).catch((error) => logger.warn('Falha ao atribuir cargo inicial de XP.', error));
   });
   client.on(Events.ChannelDelete, (channel) => {
     if (channel.type === ChannelType.GuildVoice) {
@@ -223,6 +225,9 @@ export function registerEvents(
           message.author.id,
           xpAmount,
         );
+        if (settings.xpRoles.enabled && message.member) {
+          void syncXpRole(message.member, store, levelStore).catch((error) => logger.warn('Falha ao atualizar cargo de XP.', error));
+        }
 
         if (leveledUp) {
           const rawMsg =
@@ -233,7 +238,7 @@ export function registerEvents(
             .replaceAll('{level}', `${newLevel}`);
 
           const levelEmbed = new EmbedBuilder()
-            .setColor(settings.defaultEmbedColor || '#9CDF05')
+            .setColor(settings.defaultEmbedColor || roxyEmbedColor)
             .setTitle('🎉 Venoy | Level UP')
             .setDescription(msg)
             .setThumbnail(message.author.displayAvatarURL({ size: 128 }))
@@ -261,7 +266,7 @@ export function registerEvents(
   // 🎯 3. Interaction Listener
   async function handleInteraction(interaction: Interaction): Promise<void> {
     if (await handleCommandSearch(interaction, store) || await handleRobloxCard(interaction) || await handleHelpMenu(interaction, store) || await handleRanking(interaction, ctx)
-      || await handleMusicControl(interaction, ctx) || await handleDuel(interaction, ctx)) return;
+      || await handleDuel(interaction, ctx)) return;
     if (await handlePrivateInteraction(interaction)) return;
     // ─── Modal Submission Handler ───
     if (interaction.isModalSubmit()) {
@@ -339,7 +344,7 @@ export function registerEvents(
 
           if (nowHour < start || nowHour >= end) {
             const scheduleEmbed = new EmbedBuilder()
-              .setColor('#FEE75C')
+              .setColor(roxyEmbedColor)
               .setTitle('⏰ Horário de Atendimento')
               .setDescription(
                 settings.ticket.outOfHoursMessage ||
@@ -381,7 +386,7 @@ export function registerEvents(
               const starsStr = '⭐'.repeat(Math.max(1, Math.min(5, starsNum)));
 
               const feedbackEmbed = new EmbedBuilder()
-                .setColor('#FEE75C')
+                .setColor(roxyEmbedColor)
                 .setTitle(`⭐ Nova Avaliação de Atendimento — ${starsStr}`)
                 .setDescription(
                   `**Cliente:** ${interaction.user} (\`${interaction.user.tag}\`)\n` +
@@ -506,7 +511,7 @@ export function registerEvents(
         const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(pixKey)}`;
 
         const checkoutEmbed = new EmbedBuilder()
-          .setColor('#57F287')
+          .setColor(roxyEmbedColor)
           .setTitle(`📱 Pedido #${order.id.slice(0, 8).toUpperCase()} — Pagamento PIX`)
           .setDescription(
             `**Produto:** ${product.name}\n` +
@@ -826,7 +831,7 @@ export function registerEvents(
         const ticketOpener = await client.users.fetch(ticket.userId).catch(() => null);
         if (ticketOpener) {
           const rateEmbed = new EmbedBuilder()
-            .setColor(defaultColor || '#9CDF05')
+            .setColor(defaultColor || roxyEmbedColor)
             .setTitle('⭐ Avalie seu Atendimento — Venoy Support')
             .setDescription(
               `Seu ticket no servidor **${guild.name}** foi encerrado.\n\n` +

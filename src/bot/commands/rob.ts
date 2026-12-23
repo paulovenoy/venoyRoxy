@@ -1,3 +1,4 @@
+import { roxyEmbedColor } from '../../lib/brand.js';
 import { SlashCommandBuilder, EmbedBuilder, InteractionContextType, MessageFlags } from 'discord.js';
 import type { BotCommand } from '../../types.js';
 
@@ -64,7 +65,7 @@ export const roubar: BotCommand = {
       }
 
       const embed = new EmbedBuilder()
-        .setColor('#57F287')
+        .setColor(roxyEmbedColor)
         .setTitle('🥷 Assalto Bem-Sucedido!')
         .setDescription(`Você roubou **🪙 ${stolen.toLocaleString('pt-BR')} RoxyCoins** da carteira de ${targetUser}!`)
         .setTimestamp();
@@ -75,7 +76,7 @@ export const roubar: BotCommand = {
       await context.economyStore.removeCoins(interaction.guildId, interaction.user.id, fine);
 
       const embed = new EmbedBuilder()
-        .setColor('#ED4245')
+        .setColor(roxyEmbedColor)
         .setTitle('🚨 Você foi Pego em Flagrante!')
         .setDescription(`A polícia te prendeu tentando roubar ${targetUser} e você pagou **🪙 ${fine.toLocaleString('pt-BR')} RoxyCoins** de fiança.`)
         .setTimestamp();

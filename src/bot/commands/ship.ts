@@ -65,7 +65,7 @@ export const ship: BotCommand = {
       secondUser.username.slice(Math.floor(secondUser.username.length / 2));
 
     const embed = new EmbedBuilder()
-      .setColor(percentage >= 50 ? '#FF69B4' : defaultColor)
+      .setColor(defaultColor)
       .setTitle(`💘 Calculadora do Amor — ${shipName}`)
       .setDescription(
         `**${firstUser.username}** 💞 **${secondUser.username}**\n\n` +

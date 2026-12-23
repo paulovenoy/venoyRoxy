@@ -1,3 +1,4 @@
+import { roxyEmbedColor } from '../../lib/brand.js';
 import {
   SlashCommandBuilder,
   EmbedBuilder,
@@ -49,7 +50,7 @@ export const kick: BotCommand = {
     await member.kick(`${reason} | Expulso por ${interaction.user.tag}`);
 
     const embed = new EmbedBuilder()
-      .setColor('#FEE75C')
+      .setColor(roxyEmbedColor)
       .setTitle('👢 Membro Expulso')
       .setDescription(
         `**Usuário:** ${targetUser.tag} (\`${targetUser.id}\`)\n` +
