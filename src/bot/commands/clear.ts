@@ -35,6 +35,8 @@ export const clearCommand: BotCommand = {
 
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const deleted = await channel.bulkDelete(amount, true);
-    await interaction.editReply(`Foram apagadas **${deleted.size}** mensagens recentes.`);
+    await interaction.editReply(deleted.size === amount
+      ? `🧹 Apaguei **${deleted.size}** mensagens recentes.`
+      : `🧹 Apaguei **${deleted.size}** de **${amount}** mensagens solicitadas. O Discord só permite apagar em massa mensagens dos últimos 14 dias.`);
   },
 };

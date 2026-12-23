@@ -6,6 +6,7 @@ const userProfile = z.object({
   id: userId,
   name: z.string(),
   displayName: z.string(),
+  description: z.string().optional(),
   created: z.iso.datetime({ offset: true }),
   isBanned: z.boolean(),
   hasVerifiedBadge: z.boolean().optional(),

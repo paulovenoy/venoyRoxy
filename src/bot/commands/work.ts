@@ -18,13 +18,7 @@ export const trabalhar: BotCommand = {
     const cooldown = 60 * 60 * 1000; // 1 hour
 
     if (now - lastWork < cooldown) {
-      const remainingMs = cooldown - (now - lastWork);
-      const minutes = Math.floor(remainingMs / (1000 * 60));
-      const seconds = Math.floor((remainingMs % (1000 * 60)) / 1000);
-
-      await interaction.editReply({
-        content: `⏳ Você já trabalhou recentemente! Descanse um pouco e volte em **${minutes}m ${seconds}s**.`,
-      });
+      await interaction.editReply({ content: `⏳ O próximo trabalho libera <t:${Math.ceil((lastWork + cooldown) / 1000)}:R>.` });
       return;
     }
 
@@ -38,11 +32,10 @@ export const trabalhar: BotCommand = {
     const randomJob = jobs[Math.floor(Math.random() * jobs.length)];
     const earnings = Math.floor(Math.random() * 300) + 150; // 150 - 450 RoxyCoins
 
-    const newBalance = await context.economyStore.addCoins(interaction.guildId, interaction.user.id, earnings);
-
-    await context.economyStore.updateProfile(interaction.guildId, interaction.user.id, (p) => ({
+    const updated = await context.economyStore.updateProfile(interaction.guildId, interaction.user.id, (p) => ({
       ...p,
-      lastWork: new Date().toISOString(),
+      balance: p.balance + earnings,
+      lastWork: new Date(now).toISOString(),
     }));
 
     const settings = context.store.get(interaction.guildId);
@@ -52,7 +45,7 @@ export const trabalhar: BotCommand = {
       .setTitle('💼 Trabalho Concluído!')
       .setDescription(
         `Você ${randomJob} e ganhou **🪙 ${earnings.toLocaleString('pt-BR')} RoxyCoins**!\n\n` +
-          `**Novo Saldo:** 🪙 ${newBalance.toLocaleString('pt-BR')} RoxyCoins`,
+          `**Novo Saldo:** 🪙 ${updated.balance.toLocaleString('pt-BR')} RoxyCoins`,
       )
       .setTimestamp();
 

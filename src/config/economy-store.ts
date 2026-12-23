@@ -61,6 +61,21 @@ export class EconomyStore {
     return this.addCoins(guildId, userId, -amount);
   }
 
+  public async transferCoins(guildId: string, senderId: string, receiverId: string, amount: number) {
+    const sender = this.getProfile(guildId, senderId);
+    if (senderId === receiverId || !Number.isSafeInteger(amount) || amount <= 0 || sender.balance < amount) {
+      return { transferred: false, balance: sender.balance };
+    }
+
+    const receiver = this.getProfile(guildId, receiverId);
+    sender.balance -= amount;
+    receiver.balance += amount;
+    this.data.profiles[this.makeKey(guildId, senderId)] = sender;
+    this.data.profiles[this.makeKey(guildId, receiverId)] = receiver;
+    await this.persist();
+    return { transferred: true, balance: sender.balance };
+  }
+
   public async updateProfile(
     guildId: string,
     userId: string,

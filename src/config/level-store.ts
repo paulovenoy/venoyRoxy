@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { logger } from '../lib/logger.js';
 
@@ -25,6 +25,7 @@ export function getLevelFromXp(xp: number): number {
 
 export class LevelStore {
   private data: Map<string, LevelData> = new Map();
+  private writes: Promise<void> = Promise.resolve();
 
   constructor(private readonly filePath: string) {}
 
@@ -35,7 +36,8 @@ export class LevelStore {
       for (const item of parsed) {
         this.data.set(`${item.guildId}:${item.userId}`, item);
       }
-    } catch {
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
       await this.save();
     }
   }
@@ -44,7 +46,9 @@ export class LevelStore {
     try {
       await mkdir(dirname(this.filePath), { recursive: true });
       const array = Array.from(this.data.values());
-      await writeFile(this.filePath, JSON.stringify(array, null, 2), 'utf-8');
+      const temporary = this.filePath + '.tmp';
+      await writeFile(temporary, JSON.stringify(array, null, 2), 'utf-8');
+      await rename(temporary, this.filePath);
     } catch (error) {
       logger.error('Erro ao salvar dados de level.', error);
     }
@@ -86,24 +90,28 @@ export class LevelStore {
     };
 
     this.data.set(key, updated);
-    await this.save();
+    this.writes = this.writes.then(() => this.save());
+    await this.writes;
 
     return { data: updated, leveledUp, oldLevel, newLevel };
   }
 
-  getLeaderboard(guildId: string, limit = 10): LevelData[] {
+  private rankedMembers(guildId: string): LevelData[] {
     return Array.from(this.data.values())
-      .filter((item) => item.guildId === guildId)
-      .sort((a, b) => b.xp - a.xp)
-      .slice(0, limit);
+      .filter((item) => item.guildId === guildId && item.xp > 0)
+      .sort((a, b) => b.xp - a.xp || a.userId.localeCompare(b.userId));
   }
 
-  getUserRank(guildId: string, userId: string): number {
-    const leaderboard = Array.from(this.data.values())
-      .filter((item) => item.guildId === guildId)
-      .sort((a, b) => b.xp - a.xp);
+  getLeaderboardPage(guildId: string, requestedPage: number, pageSize: number) {
+    const members = this.rankedMembers(guildId);
+    const pageCount = Math.max(1, Math.ceil(members.length / pageSize));
+    const page = Math.max(1, Math.min(pageCount, requestedPage));
+    const start = (page - 1) * pageSize;
+    return { rows: members.slice(start, start + pageSize), page, pageCount };
+  }
 
-    const index = leaderboard.findIndex((item) => item.userId === userId);
-    return index === -1 ? leaderboard.length + 1 : index + 1;
+  getUserRank(guildId: string, userId: string): number | undefined {
+    const index = this.rankedMembers(guildId).findIndex((item) => item.userId === userId);
+    return index < 0 ? undefined : index + 1;
   }
 }

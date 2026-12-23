@@ -1,60 +1,36 @@
-import { SlashCommandBuilder, EmbedBuilder, InteractionContextType } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, SlashCommandBuilder } from 'discord.js';
 import type { BotCommand } from '../../types.js';
+import { cardMessage, cardText, numberPt, roxyCard } from '../cards.js';
 
 export const userCommand: BotCommand = {
   key: 'usuario',
-  data: new SlashCommandBuilder()
-    .setName('usuario')
-    .setDescription('Exibe informações completas e detalhadas sobre um usuário ou membro')
-    .setContexts(InteractionContextType.Guild)
-    .addUserOption((opt) => opt.setName('usuario').setDescription('Membro a consultar (opcional)')),
-  async execute(interaction, context) {
-    if (!interaction.guild) return;
-
+  data: new SlashCommandBuilder().setName('usuario').setDescription('Mostra o perfil Discord, cargos e datas de um membro.')
+    .addUserOption((opt) => opt.setName('usuario').setDescription('Membro a consultar. Padrão: você.')),
+  async execute(interaction, { store, economyStore }) {
+    const guild = interaction.guild;
+    if (!guild) return;
     await interaction.deferReply();
 
-    const targetUser = interaction.options.getUser('usuario') ?? interaction.user;
-    const member = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
-    const settings = context.store.get(interaction.guild.id);
-
-    const createdTime = `<t:${Math.floor(targetUser.createdTimestamp / 1000)}:F> (<t:${Math.floor(targetUser.createdTimestamp / 1000)}:R>)`;
-    const joinedTime = member?.joinedTimestamp
-      ? `<t:${Math.floor(member.joinedTimestamp / 1000)}:F> (<t:${Math.floor(member.joinedTimestamp / 1000)}:R>)`
-      : 'Não registrado';
-
-    const rolesList = member
-      ? member.roles.cache
-          .filter((r) => r.id !== interaction.guild!.id)
-          .sort((a, b) => b.position - a.position)
-          .map((r) => `${r}`)
-          .slice(0, 15)
-          .join(', ') || 'Nenhum cargo'
-      : 'Nenhum';
-
-    const balance = context.economyStore.getBalance(interaction.guild.id, targetUser.id);
-
-    const embed = new EmbedBuilder()
-      .setColor(member?.displayHexColor !== '#000000' ? member?.displayHexColor ?? settings.defaultEmbedColor : settings.defaultEmbedColor)
-      .setTitle(`👤 Perfil de Usuário — ${targetUser.username}`)
-      .setThumbnail(targetUser.displayAvatarURL({ size: 512 }))
-      .addFields(
-        { name: '👤 Nome / Tag', value: `**${targetUser.tag}** (${targetUser})`, inline: true },
-        { name: '🆔 ID do Usuário', value: `\`${targetUser.id}\``, inline: true },
-        { name: '🤖 Tipo de Conta', value: targetUser.bot ? '🤖 Bot' : '👤 Usuário', inline: true },
-        { name: '🪙 Saldo em RoxyCoins', value: `🪙 **${balance.toLocaleString('pt-BR')} RoxyCoins**`, inline: true },
-        { name: '⭐ Cargo Mais Alto', value: member ? `${member.roles.highest}` : 'Nenhum', inline: true },
-        { name: '🚀 Impulsionador', value: member?.premiumSince ? `Desde <t:${Math.floor(member.premiumSinceTimestamp! / 1000)}:R>` : 'Não', inline: true },
-        { name: '📅 Conta Criada em', value: createdTime, inline: false },
-        { name: '📥 Entrou no Servidor em', value: joinedTime, inline: false },
-        { name: `🎭 Cargos (${member?.roles.cache.size ? member.roles.cache.size - 1 : 0})`, value: rolesList, inline: false },
-      )
-      .setFooter({ text: `Requisitado por ${interaction.user.tag}` })
-      .setTimestamp();
-
-    if (member?.avatar) {
-      embed.setThumbnail(member.avatarURL({ size: 512 })!);
-    }
-
-    await interaction.editReply({ embeds: [embed] });
+    const user = interaction.options.getUser('usuario') ?? interaction.user;
+    const member = await guild.members.fetch(user.id).catch(() => null);
+    const avatar = member?.displayAvatarURL({ size: 512 }) ?? user.displayAvatarURL({ size: 512 });
+    const settings = store.get(guild.id);
+    const color = member && member.displayColor ? member.displayHexColor : settings.defaultEmbedColor;
+    const card = roxyCard(color, cardText(member?.displayName ?? user.displayName), `@${cardText(user.username)} · ${user.bot ? 'Aplicativo' : 'Conta Discord'}`, avatar);
+    const date = (ms: number) => `<t:${Math.floor(ms / 1000)}:D>`;
+    const roles = member?.roles.cache.filter((role) => role.id !== guild.id).sort((a, b) => b.position - a.position);
+    const displayed = roles?.first(10) ?? [];
+    const overflow = Math.max(0, (roles?.size ?? 0) - displayed.length);
+    card.addTextDisplayComponents((text) => text.setContent([
+      `**ID** \`${user.id}\` · **Conta criada** ${date(user.createdTimestamp)}`,
+      ...(member?.joinedTimestamp ? [`**Entrou no servidor** ${date(member.joinedTimestamp)}`] : []),
+      ...(member?.premiumSinceTimestamp ? [`**Impulsiona desde** ${date(member.premiumSinceTimestamp)}`] : []),
+      `**Carteira** ${numberPt.format(economyStore.getBalance(guild.id, user.id))} RoxyCoins`,
+      ...(displayed.length ? [`**Cargos** ${displayed.map((role) => role.toString()).join(' ')}${overflow ? ` +${overflow}` : ''}`] : []),
+    ].join('\n')));
+    card.addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(
+      new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(avatar).setLabel('Abrir avatar'),
+    ));
+    await interaction.editReply(cardMessage(card));
   },
 };

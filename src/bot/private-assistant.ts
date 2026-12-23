@@ -1,10 +1,10 @@
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder,
-  ModalBuilder, TextInputBuilder, TextInputStyle, escapeMarkdown,
+  ModalBuilder, TextInputBuilder, TextInputStyle,
 } from 'discord.js';
 import type { Interaction, Message } from 'discord.js';
 import { dashboardEnv } from '../env.js';
-import { lookupRobloxProfile, robloxLookupMessages } from '../lib/roblox.js';
+import { robloxReply } from './roblox-card.js';
 
 const theme = '#9CDF05';
 const privateActions = {
@@ -56,30 +56,6 @@ export function supportInstructions() {
   return { embeds: [embed] };
 }
 
-export async function robloxReply(query: string) {
-  const result = await lookupRobloxProfile(query);
-  if (result.status !== 'found') {
-    return { content: robloxLookupMessages[result.status], allowedMentions: { parse: [] as [] } };
-  }
-  const { profile } = result;
-  return {
-    embeds: [
-      new EmbedBuilder().setColor(theme).setTitle(escapeMarkdown(profile.displayName)).setURL(profile.url)
-        .setDescription(`@${escapeMarkdown(profile.name)}`)
-        .addFields(
-          { name: 'ID', value: String(profile.id), inline: true },
-          { name: 'Conta criada', value: `<t:${Math.floor(Date.parse(profile.created) / 1000)}:D>`, inline: true },
-          { name: 'Situação', value: profile.isBanned ? 'Banida' : 'Sem banimento informado', inline: true },
-          { name: 'Selo verificado', value: profile.hasVerifiedBadge ? 'Sim' : 'Sem selo informado', inline: true },
-        ).setFooter({ text: 'Dados públicos do Roblox' }),
-    ],
-    components: [new ActionRowBuilder<ButtonBuilder>().addComponents(
-      new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('Abrir perfil no Roblox').setURL(profile.url),
-    )],
-    allowedMentions: { parse: [] as [] },
-  };
-}
-
 export async function handlePrivateMessage(message: Message): Promise<void> {
   if (message.channel.type !== ChannelType.DM || !takePrivateCooldown(message.author.id, messageCooldowns)) return;
 
@@ -87,7 +63,7 @@ export async function handlePrivateMessage(message: Message): Promise<void> {
   const lookup = /^!?roblox(?:\s+(.+))?$/is.exec(text);
   if (lookup?.[1]) {
     if (!takePrivateCooldown(message.author.id)) return;
-    await message.channel.send(await robloxReply(lookup[1]));
+    await message.channel.send(await robloxReply(lookup[1], message.author.id));
   } else if (/^(?:!?suporte|ticket|erro|bug)(?:\s|$)/i.test(text)) {
     await message.channel.send(supportInstructions());
   } else if (/^!?status(?:\s|$)/i.test(text)) {
@@ -129,7 +105,7 @@ export async function handlePrivateInteraction(interaction: Interaction): Promis
       return true;
     }
     await interaction.deferReply();
-    await interaction.editReply(await robloxReply(interaction.fields.getTextInputValue('perfil')));
+    await interaction.editReply(await robloxReply(interaction.fields.getTextInputValue('perfil'), interaction.user.id));
     return true;
   }
 

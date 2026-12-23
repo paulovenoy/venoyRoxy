@@ -100,6 +100,10 @@ A verificação de membros do Discord com migração é opcional. Para habilitar
 
 ## Perfis Roblox e DM
 
+Em `/ajuda`, escolha uma categoria no menu e abra o guia de qualquer comando disponível. Também é possível ir direto com `/ajuda comando:roblox`. Use `/rank` para ver o progresso de XP e `/top pagina:2` para navegar pelo ranking.
+
+O cartão de `/roblox` tem abas para perfil, avatar de corpo inteiro, itens em uso, experiências criadas e favoritas, grupos, inventário de avatar e colecionáveis. As listas maiores têm botões de página. O inventário é consultado apenas quando o Roblox informa que ele é público.
+
 Use `/roblox perfil:Roblox`, digite `roblox @Roblox` na DM da Roxy ou abra **Consultar Roblox** no painel. A busca aceita @username, ID e link de perfil, e exibe dados públicos. `/painel` abre o dashboard, `/status` exibe a conexão e `/suporte` orienta sobre tickets. Na DM, digite `menu` para voltar ao atendimento.
 
 ## 4. Iniciar

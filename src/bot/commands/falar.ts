@@ -41,7 +41,7 @@ export const falar: BotCommand = {
       return;
     }
 
-    await (canal as TextChannel).send({ content: mensagem });
-    await interaction.editReply({ content: `✅ Mensagem enviada com sucesso em ${canal}!` });
+    const sent = await (canal as TextChannel).send({ content: mensagem });
+    await interaction.editReply({ content: `✅ [Abrir mensagem publicada](${sent.url}) em ${canal}.` });
   },
 };

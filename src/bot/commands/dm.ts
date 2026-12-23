@@ -29,6 +29,7 @@ export const dm: BotCommand = {
     const messageContent = interaction.options.getString('mensagem', true);
 
     const iconUrl = guild.iconURL();
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const embed = new EmbedBuilder()
       .setColor(settings.defaultEmbedColor)
       .setDescription(messageContent)
@@ -37,15 +38,13 @@ export const dm: BotCommand = {
         : { text: `Mensagem do servidor: ${guild.name}` });
 
     try {
-      await targetUser.send({ embeds: [embed] });
-      await interaction.reply({
+      await targetUser.send({ embeds: [embed], allowedMentions: { parse: [] } });
+      await interaction.editReply({
         content: `✅ Mensagem enviada com sucesso para ${targetUser}.`,
-        flags: MessageFlags.Ephemeral,
       });
     } catch {
-      await interaction.reply({
+      await interaction.editReply({
         content: `❌ Não foi possível enviar a mensagem para ${targetUser}. As DMs do usuário podem estar desativadas.`,
-        flags: MessageFlags.Ephemeral,
       });
     }
   },

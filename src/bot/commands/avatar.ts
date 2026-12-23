@@ -1,32 +1,26 @@
-import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MediaGalleryBuilder, SlashCommandBuilder } from 'discord.js';
 import type { BotCommand } from '../../types.js';
+import { cardMessage, cardText, roxyCard, roxyGreen } from '../cards.js';
 
 export const avatar: BotCommand = {
   key: 'avatar',
   inDirectMessages: true,
-  data: new SlashCommandBuilder()
-    .setName('avatar')
-    .setDescription('Mostra o avatar de um usuário')
-    .addUserOption(option =>
-      option.setName('usuario')
-        .setDescription('O usuário para ver o avatar')
-    ),
-  async execute(interaction, context) {
-    const user = interaction.options.getUser('usuario') || interaction.user;
-    const guildSettings = interaction.guildId ? context.store.get(interaction.guildId) : undefined;
-    const color = guildSettings?.defaultEmbedColor ?? '#9CDF05';
+  data: new SlashCommandBuilder().setName('avatar').setDescription('Mostra o avatar em alta resolução.')
+    .addUserOption((option) => option.setName('usuario').setDescription('Usuário a consultar. Padrão: você.')),
+  async execute(interaction, { store }) {
+    const user = interaction.options.getUser('usuario') ?? interaction.user;
+    const member = interaction.guild?.members.cache.get(user.id);
+    const settings = interaction.guildId ? store.get(interaction.guildId) : undefined;
+    const global = user.displayAvatarURL({ size: 4096 });
+    const image = member?.displayAvatarURL({ size: 4096 }) ?? global;
 
-    const avatarUrl = user.displayAvatarURL({ size: 4096 });
-    const pngUrl = user.displayAvatarURL({ extension: 'png', size: 4096 });
-    const jpgUrl = user.displayAvatarURL({ extension: 'jpg', size: 4096 });
-    const webpUrl = user.displayAvatarURL({ extension: 'webp', size: 4096 });
-
-    const embed = new EmbedBuilder()
-      .setColor(color)
-      .setTitle(`Avatar de ${user.username}`)
-      .setImage(avatarUrl)
-      .setDescription(`[PNG](${pngUrl}) | [JPG](${jpgUrl}) | [WEBP](${webpUrl})`);
-
-    await interaction.reply({ embeds: [embed] });
+    const card = roxyCard(settings?.defaultEmbedColor ?? roxyGreen, cardText(member?.displayName ?? user.displayName),
+      image === global ? 'Avatar da conta' : 'Avatar neste servidor');
+    card.addMediaGalleryComponents(new MediaGalleryBuilder().addItems((item) => item.setURL(image).setDescription('Avatar do Discord')));
+    const links = new ActionRowBuilder<ButtonBuilder>().addComponents(
+      new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('Abrir imagem').setURL(image),
+    );
+    if (global !== image) links.addComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('Avatar global').setURL(global));
+    await interaction.reply(cardMessage(card.addActionRowComponents(links)));
   },
 };

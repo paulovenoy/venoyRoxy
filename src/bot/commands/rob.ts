@@ -57,8 +57,11 @@ export const roubar: BotCommand = {
 
     if (success) {
       const stolen = Math.floor(targetBalance * (Math.random() * 0.3 + 0.1)); // 10% - 40% of target balance
-      await context.economyStore.removeCoins(interaction.guildId, targetUser.id, stolen);
-      await context.economyStore.addCoins(interaction.guildId, interaction.user.id, stolen);
+      const transfer = await context.economyStore.transferCoins(interaction.guildId, targetUser.id, interaction.user.id, stolen);
+      if (!transfer.transferred) {
+        await interaction.editReply({ content: 'O saldo do membro mudou antes do fim da tentativa. Nenhuma RoxyCoin foi transferida.' });
+        return;
+      }
 
       const embed = new EmbedBuilder()
         .setColor('#57F287')
@@ -68,7 +71,7 @@ export const roubar: BotCommand = {
 
       await interaction.editReply({ embeds: [embed] });
     } else {
-      const fine = Math.floor(Math.random() * 200) + 100; // Fine 100 - 300
+      const fine = Math.min(context.economyStore.getBalance(interaction.guildId, interaction.user.id), Math.floor(Math.random() * 200) + 100);
       await context.economyStore.removeCoins(interaction.guildId, interaction.user.id, fine);
 
       const embed = new EmbedBuilder()

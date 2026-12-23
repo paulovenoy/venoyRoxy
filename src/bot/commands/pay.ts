@@ -27,14 +27,11 @@ export const pay: BotCommand = {
       return;
     }
 
-    const senderBalance = context.economyStore.getBalance(interaction.guildId, interaction.user.id);
-    if (senderBalance < amount) {
-      await interaction.editReply({ content: `❌ Saldo insuficiente! Você possui 🪙 **${senderBalance.toLocaleString('pt-BR')} RoxyCoins**.` });
+    const result = await context.economyStore.transferCoins(interaction.guildId, interaction.user.id, targetUser.id, amount);
+    if (!result.transferred) {
+      await interaction.editReply({ content: `❌ Saldo insuficiente! Você possui 🪙 **${result.balance.toLocaleString('pt-BR')} RoxyCoins**.` });
       return;
     }
-
-    await context.economyStore.removeCoins(interaction.guildId, interaction.user.id, amount);
-    await context.economyStore.addCoins(interaction.guildId, targetUser.id, amount);
 
     const settings = context.store.get(interaction.guildId);
 
@@ -43,7 +40,7 @@ export const pay: BotCommand = {
       .setTitle('💸 Transferência Realizada!')
       .setDescription(
         `Você transferiu **🪙 ${amount.toLocaleString('pt-BR')} RoxyCoins** para ${targetUser}.\n\n` +
-          `**Seu Novo Saldo:** 🪙 ${(senderBalance - amount).toLocaleString('pt-BR')} RoxyCoins`,
+          `**Seu Novo Saldo:** 🪙 ${result.balance.toLocaleString('pt-BR')} RoxyCoins`,
       )
       .setTimestamp();
 

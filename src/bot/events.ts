@@ -4,10 +4,12 @@ import {
   ButtonStyle,
   ChannelType,
   Client,
+  DiscordAPIError,
   EmbedBuilder,
   Events,
   MessageFlags,
   PermissionFlagsBits,
+  RESTJSONErrorCodes,
   StringSelectMenuBuilder,
   UserSelectMenuBuilder,
   TextChannel,
@@ -29,6 +31,9 @@ import type { VerificationStore } from '../config/verification-store.js';
 import { logger } from '../lib/logger.js';
 import { commands } from './commands/index.js';
 import { handlePrivateInteraction, handlePrivateMessage } from './private-assistant.js';
+import { handleRobloxCard } from './roblox-card.js';
+import { handleHelpMenu } from './commands/help.js';
+import { handleRanking } from './commands/top.js';
 import { buildTicketControlEmbed } from './commands/ticket.js';
 import type { CommandContext } from '../types.js';
 
@@ -240,6 +245,7 @@ export function registerEvents(
 
   // 🎯 3. Interaction Listener
   async function handleInteraction(interaction: Interaction): Promise<void> {
+    if (await handleRobloxCard(interaction) || await handleHelpMenu(interaction, store) || await handleRanking(interaction, ctx)) return;
     if (await handlePrivateInteraction(interaction)) return;
     // ─── Modal Submission Handler ───
     if (interaction.isModalSubmit()) {
@@ -855,7 +861,7 @@ export function registerEvents(
 
     if (interaction.guildId && !(store.get(interaction.guildId).commands[command.key] ?? true)) {
       await interaction.reply({
-        content: 'Este comando está desativado neste servidor.',
+        content: `O comando **/${command.data.name}** está desativado aqui. Use **/ajuda** para ver os recursos habilitados.`,
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -872,7 +878,15 @@ export function registerEvents(
       logger.error('Falha na interação ' + action + '.', error);
       if (!interaction.isRepliable()) return;
 
-      const content = 'Não consegui concluir essa ação. Confira o resultado antes de tentar novamente.';
+      let content = 'Não consegui concluir essa ação. Confira o resultado antes de tentar novamente.';
+      if (error instanceof DiscordAPIError) {
+        if (error.code === RESTJSONErrorCodes.MissingAccess || error.code === RESTJSONErrorCodes.MissingPermissions) {
+          content = 'A Roxy não tem acesso ou permissão para concluir a ação neste canal ou com este membro.';
+        } else if (error.code === RESTJSONErrorCodes.UnknownChannel || error.code === RESTJSONErrorCodes.UnknownMessage) {
+          content = 'O canal ou a mensagem desta ação não está mais disponível.';
+        }
+      }
+      if (interaction.isChatInputCommand()) content += ` Consulte **/ajuda comando:${interaction.commandName}** para ver como usar.`;
       const payload = { content, ...(interaction.inGuild() ? { flags: MessageFlags.Ephemeral as const } : {}) };
       if (interaction.deferred && !interaction.replied && !interaction.isMessageComponent()) {
         await interaction.editReply({ content }).catch(() => undefined);

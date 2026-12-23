@@ -1,81 +1,48 @@
-import {
-  SlashCommandBuilder,
-  EmbedBuilder,
-  InteractionContextType,
-  MessageFlags,
-} from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, SlashCommandBuilder } from 'discord.js';
 import type { BotCommand } from '../../types.js';
 import { xpForNextLevel } from '../../config/level-store.js';
-
-function drawProgressBar(current: number, target: number, size = 10): string {
-  if (target <= 0) target = 1;
-  const percentage = Math.min(Math.max(current / target, 0), 1);
-  const filled = Math.round(size * percentage);
-  const empty = size - filled;
-  const bar = '█'.repeat(filled) + '░'.repeat(empty);
-  return `[\`${bar}\`] **${Math.floor(percentage * 100)}%**`;
-}
+import { cardMessage, cardText, numberPt, roxyCard } from '../cards.js';
 
 export const rank: BotCommand = {
   key: 'rank',
-  data: new SlashCommandBuilder()
-    .setName('rank')
-    .setDescription('Exibe o nível, XP e classificação de um usuário no servidor')
-    .setContexts(InteractionContextType.Guild)
-    .addUserOption((option) =>
-      option
-        .setName('usuario')
-        .setDescription('Usuário para consultar o rank (deixe em branco para ver o seu)')
-        .setRequired(false),
-    ),
+  data: new SlashCommandBuilder().setName('rank').setDescription('Mostra o nível, o progresso de XP e a posição de um membro.')
+    .addUserOption((opt) => opt.setName('usuario').setDescription('Membro a consultar. Padrão: você.')),
 
   async execute(interaction, context) {
-    const { guild, user } = interaction;
+    const { guild } = interaction;
     if (!guild) return;
+    const target = interaction.options.getUser('usuario') ?? interaction.user;
+    const member = guild.members.cache.get(target.id);
+    const settings = context.store.get(guild.id);
+    const { level, xp, totalMessages } = context.levelStore.get(guild.id, target.id);
+    const rank = context.levelStore.getUserRank(guild.id, target.id);
+    const levelStart = xpForNextLevel(level);
+    const levelFinish = xpForNextLevel(level + 1);
+    const earned = Math.max(0, xp - levelStart);
+    const needed = levelFinish - levelStart;
+    const percent = Math.min(100, Math.floor(earned * 100 / needed));
+    const filled = Math.floor(percent / 5);
+    const bar = '━'.repeat(filled) + '┄'.repeat(20 - filled);
 
-    await interaction.deferReply();
+    const card = roxyCard(settings.defaultEmbedColor, cardText(member?.displayName ?? target.displayName),
+      `**Nível ${numberPt.format(level)}** · ${rank ? `Posição **#${numberPt.format(rank)}** no servidor` : 'Ainda sem posição no ranking'}`,
+      member?.displayAvatarURL({ size: 256 }) ?? target.displayAvatarURL({ size: 256 }));
 
-    const targetUser = interaction.options.getUser('usuario') ?? user;
-    const levelData = context.levelStore.get(guild.id, targetUser.id);
-    const userRank = context.levelStore.getUserRank(guild.id, targetUser.id);
+    card.addTextDisplayComponents(
+      (text) => text.setContent([
+        `**Nível ${level + 1}** · ${percent}%`,
+        `\`${bar}\``,
+        `${numberPt.format(earned)} de ${numberPt.format(needed)} XP nesta etapa · faltam **${numberPt.format(Math.max(0, levelFinish - xp))} XP**`,
+      ].join('\n')),
+      (text) => text.setContent(`**${numberPt.format(xp)} XP** acumulados · **${numberPt.format(totalMessages)}** mensagens com XP`),
+    );
 
-    const guildSettings = context.store.get(guild.id);
-    const defaultColor = guildSettings.defaultEmbedColor;
-
-    const currentXp = levelData.xp;
-    const currentLevel = levelData.level;
-
-    const prevLevelXp = currentLevel > 0 ? xpForNextLevel(currentLevel) : 0;
-    const nextLevelXp = xpForNextLevel(currentLevel + 1);
-
-    const xpInLevel = currentXp - prevLevelXp;
-    const xpNeededForLevel = nextLevelXp - prevLevelXp;
-
-    const progressBar = drawProgressBar(xpInLevel, xpNeededForLevel);
-
-    const embed = new EmbedBuilder()
-      .setColor(defaultColor)
-      .setAuthor({
-        name: `Cartão de Nível — ${targetUser.tag}`,
-        iconURL: targetUser.displayAvatarURL(),
-      })
-      .setThumbnail(targetUser.displayAvatarURL())
-      .addFields(
-        { name: '🥇 Rank no Servidor', value: `#**${userRank}**`, inline: true },
-        { name: '⭐ Nível', value: `**${currentLevel}**`, inline: true },
-        { name: '✨ XP Total', value: `**${currentXp.toLocaleString('pt-BR')}** XP`, inline: true },
-        {
-          name: '📊 Progresso para o Próximo Nível',
-          value: `${progressBar}\n*${xpInLevel.toLocaleString('pt-BR')} / ${xpNeededForLevel.toLocaleString('pt-BR')} XP para o Nível ${currentLevel + 1}*`,
-        },
-        { name: '💬 Total de Mensagens', value: `**${levelData.totalMessages.toLocaleString('pt-BR')}** enviadas`, inline: true },
-      )
-      .setTimestamp();
-
-    const icon = guild.iconURL();
-    if (icon) embed.setFooter({ text: guild.name, iconURL: icon });
-    else embed.setFooter({ text: guild.name });
-
-    await interaction.editReply({ embeds: [embed] });
+    if (settings.commands.top) {
+      card.addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(
+        new ButtonBuilder().setCustomId(`roxy:xp:${interaction.user.id}:open:1`)
+          .setLabel('Ver ranking do servidor').setEmoji('🏆').setStyle(ButtonStyle.Secondary),
+      ));
+    }
+    await interaction.reply(cardMessage(card));
   },
 };

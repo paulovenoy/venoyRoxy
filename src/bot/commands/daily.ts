@@ -18,22 +18,15 @@ export const daily: BotCommand = {
     const cooldown = 24 * 60 * 60 * 1000;
 
     if (now - lastDaily < cooldown) {
-      const remainingMs = cooldown - (now - lastDaily);
-      const hours = Math.floor(remainingMs / (1000 * 60 * 60));
-      const minutes = Math.floor((remainingMs % (1000 * 60 * 60)) / (1000 * 60));
-
-      await interaction.editReply({
-        content: `⏳ Você já resgatou suas **RoxyCoins** diárias hoje! Volte em **${hours}h ${minutes}m**.`,
-      });
+      await interaction.editReply({ content: `⏳ Suas RoxyCoins diárias liberam <t:${Math.ceil((lastDaily + cooldown) / 1000)}:R>.` });
       return;
     }
 
     const reward = Math.floor(Math.random() * 500) + 500; // 500 - 1000 RoxyCoins
-    const newBalance = await context.economyStore.addCoins(interaction.guildId, interaction.user.id, reward);
-
-    await context.economyStore.updateProfile(interaction.guildId, interaction.user.id, (p) => ({
+    const updated = await context.economyStore.updateProfile(interaction.guildId, interaction.user.id, (p) => ({
       ...p,
-      lastDaily: new Date().toISOString(),
+      balance: p.balance + reward,
+      lastDaily: new Date(now).toISOString(),
       dailyStreak: (p.dailyStreak || 0) + 1,
     }));
 
@@ -44,7 +37,7 @@ export const daily: BotCommand = {
       .setTitle('🪙 RoxyCoins Diárias Resgatadas!')
       .setDescription(
         `Você recebeu **🪙 ${reward.toLocaleString('pt-BR')} RoxyCoins**!\n\n` +
-          `**Novo Saldo:** 🪙 ${newBalance.toLocaleString('pt-BR')} RoxyCoins`,
+          `**Novo Saldo:** 🪙 ${updated.balance.toLocaleString('pt-BR')} RoxyCoins`,
       )
       .setTimestamp();
 

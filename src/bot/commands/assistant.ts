@@ -1,6 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, SlashCommandBuilder } from 'discord.js';
 import type { BotCommand } from '../../types.js';
-import { dashboardUrl, robloxReply, supportInstructions, takePrivateCooldown } from '../private-assistant.js';
+import { dashboardUrl, supportInstructions, takePrivateCooldown } from '../private-assistant.js';
+import { robloxReply } from '../roblox-card.js';
 
 export const roblox: BotCommand = {
   key: 'roblox',
@@ -8,14 +9,15 @@ export const roblox: BotCommand = {
   data: new SlashCommandBuilder().setName('roblox').setDescription('Consulta o perfil público de um usuário do Roblox.')
     .addStringOption((option) => option.setName('perfil').setDescription('@username, ID numérico ou link do perfil')
       .setMaxLength(180).setRequired(true)),
-  async execute(interaction) {
+  async execute(interaction, { store }) {
     const flags = interaction.inGuild() ? MessageFlags.Ephemeral : undefined;
     if (!takePrivateCooldown(interaction.user.id)) {
       await interaction.reply({ content: 'Aguarde alguns segundos antes de consultar outro perfil.', ...(flags ? { flags } : {}) });
       return;
     }
     await interaction.deferReply(flags ? { flags } : {});
-    await interaction.editReply(await robloxReply(interaction.options.getString('perfil', true)));
+    const color = interaction.guildId ? store.get(interaction.guildId).defaultEmbedColor : undefined;
+    await interaction.editReply(await robloxReply(interaction.options.getString('perfil', true), interaction.user.id, color));
   },
 };
 

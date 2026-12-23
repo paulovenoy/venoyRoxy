@@ -1,57 +1,33 @@
-import { SlashCommandBuilder, EmbedBuilder, InteractionContextType } from 'discord.js';
+import { ChannelType, MediaGalleryBuilder, SlashCommandBuilder } from 'discord.js';
 import type { BotCommand } from '../../types.js';
+import { cardMessage, cardText, numberPt, roxyCard } from '../cards.js';
+
+const verification = ['Nenhuma', 'Baixa', 'Média', 'Alta', 'Muito alta'];
 
 export const serverCommand: BotCommand = {
   key: 'servidor',
-  data: new SlashCommandBuilder()
-    .setName('servidor')
-    .setDescription('Exibe informações completas e detalhadas sobre o servidor')
-    .setContexts(InteractionContextType.Guild),
-  async execute(interaction, context) {
+  data: new SlashCommandBuilder().setName('servidor').setDescription('Mostra membros, canais e informações deste servidor.'),
+  async execute(interaction, { store }) {
     if (!interaction.guild) return;
-
     await interaction.deferReply();
-
-    const guild = await interaction.guild.fetch();
-    const owner = await guild.fetchOwner().catch(() => null);
-    const channels = await guild.channels.fetch();
-    const textCount = channels.filter((c) => c && c.isTextBased()).size;
-    const voiceCount = channels.filter((c) => c && c.isVoiceBased()).size;
-    const categoryCount = channels.filter((c) => c && c.type === 4).size;
-    const settings = context.store.get(guild.id);
-
-    const createdAt = `<t:${Math.floor(guild.createdTimestamp / 1000)}:F> (<t:${Math.floor(guild.createdTimestamp / 1000)}:R>)`;
-
-    const verificationLevels = [
-      'Nenhuma',
-      'Baixa (E-mail verificado)',
-      'Média (Registrado há > 5 min)',
-      'Alta (Membro no servidor há > 10 min)',
-      'Muito Alta (Telefone verificado)',
-    ];
-
-    const embed = new EmbedBuilder()
-      .setColor(settings.defaultEmbedColor)
-      .setTitle(`🏰 Informações do Servidor — ${guild.name}`)
-      .setThumbnail(guild.iconURL({ size: 512 }) ?? null)
-      .addFields(
-        { name: '🆔 ID do Servidor', value: `\`${guild.id}\``, inline: true },
-        { name: '👑 Posse do Servidor', value: owner ? `${owner.user.tag} (<@${owner.id}>)` : 'Desconhecido', inline: true },
-        { name: '📅 Criado em', value: createdAt, inline: false },
-        { name: '👥 Membros', value: `**${guild.memberCount.toLocaleString('pt-BR')}** membros`, inline: true },
-        { name: '💬 Canais', value: `💬 **${textCount}** texto | 🔊 **${voiceCount}** voz | 📂 **${categoryCount}** categorias`, inline: true },
-        { name: '🎭 Cargos', value: `**${guild.roles.cache.size}** cargos`, inline: true },
-        { name: '🚀 Impulsos (Boosts)', value: `Nível **${guild.premiumTier}** (${guild.premiumSubscriptionCount ?? 0} impulsos)`, inline: true },
-        { name: '🛡️ Verificação', value: verificationLevels[guild.verificationLevel] ?? 'Padrão', inline: true },
-        { name: '😀 Emojis & Figurinhas', value: `😀 **${guild.emojis.cache.size}** emojis | 🎨 **${guild.stickers.cache.size}** figurinhas`, inline: true },
-      )
-      .setFooter({ text: `Requisitado por ${interaction.user.tag}` })
-      .setTimestamp();
-
-    if (guild.bannerURL()) {
-      embed.setImage(guild.bannerURL({ size: 1024 })!);
-    }
-
-    await interaction.editReply({ embeds: [embed] });
+    const guild = interaction.guild;
+    const found = await guild.channels.fetch().catch(() => guild.channels.cache);
+    const channels = Array.from(found.values());
+    const textChannels = channels.filter((channel) => channel && !channel.isVoiceBased() && channel.isTextBased()).length;
+    const voiceChannels = channels.filter((channel) => channel?.isVoiceBased()).length;
+    const categories = channels.filter((channel) => channel?.type === ChannelType.GuildCategory).length;
+    const card = roxyCard(store.get(guild.id).defaultEmbedColor, cardText(guild.name),
+      `Servidor Discord · criado <t:${Math.floor(guild.createdTimestamp / 1000)}:D>`, guild.iconURL({ size: 256 }) ?? undefined);
+    card.addTextDisplayComponents(
+      (text) => text.setContent([
+        `**${numberPt.format(guild.memberCount)}** membros · **${numberPt.format(guild.roles.cache.size - 1)}** cargos`,
+        `**${textChannels}** canais de texto · **${voiceChannels}** de voz · **${categories}** categorias`,
+        `**Nível de boost** ${guild.premiumTier} · **Verificação** ${verification[guild.verificationLevel] ?? 'Indisponível'}`,
+      ].join('\n')),
+      (text) => text.setContent(`**Responsável** <@${guild.ownerId}> · **ID** \`${guild.id}\``),
+    );
+    const banner = guild.bannerURL({ size: 1024 });
+    if (banner) card.addMediaGalleryComponents(new MediaGalleryBuilder().addItems((item) => item.setURL(banner).setDescription('Banner do servidor')));
+    await interaction.editReply(cardMessage(card));
   },
 };

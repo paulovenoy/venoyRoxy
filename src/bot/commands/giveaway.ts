@@ -5,6 +5,7 @@ import {
   ChannelType,
   PermissionFlagsBits,
   TextChannel,
+  type User,
   MessageFlags,
 } from 'discord.js';
 import type { BotCommand } from '../../types.js';
@@ -15,7 +16,7 @@ export const sorteio: BotCommand = {
     .setName('sorteio')
     .setDescription('Cria um sorteio no servidor')
     .addStringOption((option) =>
-      option.setName('premio').setDescription('O prêmio do sorteio').setRequired(true),
+      option.setName('premio').setDescription('O prêmio do sorteio').setMaxLength(200).setRequired(true),
     )
     .addIntegerOption((option) =>
       option
@@ -65,7 +66,7 @@ export const sorteio: BotCommand = {
     const message = await canal.send({ embeds: [embed] });
     await message.react('🎉').catch(() => undefined);
 
-    await interaction.editReply({ content: `✅ Sorteio criado com sucesso em ${canal}!` });
+    await interaction.editReply({ content: `🎉 [Abrir sorteio](${message.url}) · encerra <t:${timestamp}:R>.` });
 
     setTimeout(async () => {
       try {
@@ -73,23 +74,28 @@ export const sorteio: BotCommand = {
         if (!fetchedMessage) return;
 
         const reaction = fetchedMessage.reactions.cache.get('🎉');
-        if (!reaction) return;
-
-        const users = await reaction.users.fetch().catch(() => null);
-        if (!users) return;
-
-        const validUsers = users.filter((u) => !u.bot);
-
-        if (validUsers.size === 0) {
-          const failEmbed = new EmbedBuilder()
-            .setColor(color)
-            .setTitle('🎉 Sorteio Cancelado')
-            .setDescription(`Não houve participantes suficientes para sortear: **${premio}**`);
-          await canal.send({ embeds: [failEmbed] }).catch(() => undefined);
-          return;
+        let winner: User | undefined;
+        let participants = 0;
+        if (reaction) {
+          let after: string | undefined;
+          do {
+            const batch = await reaction.users.fetch({ limit: 100, ...(after ? { after } : {}) });
+            for (const user of batch.values()) {
+              if (user.bot) continue;
+              participants++;
+              if (Math.random() < 1 / participants) winner = user;
+            }
+            after = batch.size === 100 ? batch.lastKey() : undefined;
+          } while (after);
         }
 
-        const winner = validUsers.random();
+        if (!winner) {
+          await fetchedMessage.edit({ embeds: [
+            new EmbedBuilder().setColor(color).setTitle('Sorteio encerrado')
+              .setDescription('Nenhuma inscrição válida para o prêmio **' + premio + '**.'),
+          ] });
+          return;
+        }
 
         const winEmbed = new EmbedBuilder()
           .setColor(color)
@@ -98,7 +104,9 @@ export const sorteio: BotCommand = {
             `**Prêmio:** ${premio}\n**Vencedor:** ${winner}\n**Hospedado por:** ${interaction.user}`,
           );
 
+        await fetchedMessage.edit({ embeds: [winEmbed] });
         await canal.send({
+          allowedMentions: { users: [winner.id] },
           content: `Parabéns ${winner}! Você ganhou **${premio}**!`,
           embeds: [winEmbed],
         }).catch(() => undefined);
