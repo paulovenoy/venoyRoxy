@@ -16,6 +16,7 @@ import {
   TextInputBuilder,
   TextInputStyle,
 } from 'discord.js';
+import type { Interaction } from 'discord.js';
 import { joinVoiceChannel } from '@discordjs/voice';
 import type { ConfigStore } from '../config/store.js';
 import type { ProductStore } from '../config/product-store.js';
@@ -27,6 +28,7 @@ import type { LevelStore } from '../config/level-store.js';
 import type { VerificationStore } from '../config/verification-store.js';
 import { logger } from '../lib/logger.js';
 import { commands } from './commands/index.js';
+import { handlePrivateInteraction, handlePrivateMessage } from './private-assistant.js';
 import { buildTicketControlEmbed } from './commands/ticket.js';
 import type { CommandContext } from '../types.js';
 
@@ -164,7 +166,11 @@ export function registerEvents(
 
   // 💬 2. Message Listener (Anti-Invite + Sistema de Leveling XP)
   client.on(Events.MessageCreate, async (message) => {
-    if (!message.guild || message.author.bot) return;
+    if (message.author.bot) return;
+    if (!message.guild) {
+      await handlePrivateMessage(message).catch((error) => logger.warn('Falha ao responder na DM.', error));
+      return;
+    }
 
     const settings = store.get(message.guild.id);
 
@@ -233,7 +239,8 @@ export function registerEvents(
   });
 
   // 🎯 3. Interaction Listener
-  client.on(Events.InteractionCreate, async (interaction) => {
+  async function handleInteraction(interaction: Interaction): Promise<void> {
+    if (await handlePrivateInteraction(interaction)) return;
     // ─── Modal Submission Handler ───
     if (interaction.isModalSubmit()) {
       if (interaction.customId.startsWith('ticket_modal_submit:')) {
@@ -838,30 +845,38 @@ export function registerEvents(
     if (!interaction.isChatInputCommand()) return;
 
     const command = commandMap.get(interaction.commandName);
-    if (!command) return;
+    if (!command || (!interaction.inGuild() && !command.inDirectMessages)) {
+      const content = command
+        ? 'Use este comando dentro de um servidor. Digite /ajuda para ver as opções na DM.'
+        : 'Este comando foi atualizado. Abra o menu de comandos do Discord e tente novamente.';
+      await interaction.reply({ content, ...(interaction.inGuild() ? { flags: MessageFlags.Ephemeral } : {}) });
+      return;
+    }
 
-    try {
-      if (interaction.guildId) {
-        const settings = store.get(interaction.guildId);
-        const isEnabled = settings.commands[command.key] ?? true;
-        if (!isEnabled) {
-          await interaction.reply({
-            content: 'Este comando está desativado neste servidor.',
-            flags: MessageFlags.Ephemeral,
-          });
-          return;
-        }
-      }
-
-      await command.execute(interaction, ctx);
-    } catch (error) {
-      logger.error(`Falha no comando /${interaction.commandName}.`, error);
-      const payload = {
-        content: 'Ocorreu um erro ao executar este comando.',
+    if (interaction.guildId && !(store.get(interaction.guildId).commands[command.key] ?? true)) {
+      await interaction.reply({
+        content: 'Este comando está desativado neste servidor.',
         flags: MessageFlags.Ephemeral,
-      } as const;
+      });
+      return;
+    }
 
-      if (interaction.replied || interaction.deferred) {
+    await command.execute(interaction, ctx);
+  }
+
+  client.on(Events.InteractionCreate, async (interaction) => {
+    try {
+      await handleInteraction(interaction);
+    } catch (error) {
+      const action = interaction.isChatInputCommand() ? '/' + interaction.commandName : 'componente';
+      logger.error('Falha na interação ' + action + '.', error);
+      if (!interaction.isRepliable()) return;
+
+      const content = 'Não consegui concluir essa ação. Confira o resultado antes de tentar novamente.';
+      const payload = { content, ...(interaction.inGuild() ? { flags: MessageFlags.Ephemeral as const } : {}) };
+      if (interaction.deferred && !interaction.replied && !interaction.isMessageComponent()) {
+        await interaction.editReply({ content }).catch(() => undefined);
+      } else if (interaction.replied || interaction.deferred) {
         await interaction.followUp(payload).catch(() => undefined);
       } else {
         await interaction.reply(payload).catch(() => undefined);

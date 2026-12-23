@@ -5,6 +5,7 @@ import {
   PermissionFlagsBits,
   MessageFlags,
 } from 'discord.js';
+import { fetchModerationTarget, moderationTargetError } from '../moderation.js';
 import type { BotCommand } from '../../types.js';
 
 export const ban: BotCommand = {
@@ -18,7 +19,7 @@ export const ban: BotCommand = {
       option.setName('usuario').setDescription('Membro a ser banido').setRequired(true),
     )
     .addStringOption((option) =>
-      option.setName('motivo').setDescription('Motivo do banimento').setMaxLength(500),
+      option.setName('motivo').setDescription('Motivo do banimento').setMaxLength(400),
     )
     .addIntegerOption((option) =>
       option
@@ -27,7 +28,7 @@ export const ban: BotCommand = {
         .setMinValue(0)
         .setMaxValue(7),
     ),
-  async execute(interaction, context) {
+  async execute(interaction) {
     if (!interaction.guildId || !interaction.guild) return;
 
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
@@ -36,7 +37,12 @@ export const ban: BotCommand = {
     const reason = interaction.options.getString('motivo') ?? 'Sem motivo informado';
     const deleteDays = interaction.options.getInteger('deletar_dias') ?? 0;
 
-    const member = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
+    const member = await fetchModerationTarget(interaction.guild, targetUser.id);
+    const targetError = await moderationTargetError(interaction.guild, interaction.user.id, targetUser.id, member);
+    if (targetError) {
+      await interaction.editReply({ content: targetError });
+      return;
+    }
 
     if (member) {
       if (!member.bannable) {
@@ -45,27 +51,21 @@ export const ban: BotCommand = {
       }
     }
 
-    try {
-      await interaction.guild.members.ban(targetUser.id, {
-        reason: `${reason} | Banido por ${interaction.user.tag}`,
-        deleteMessageSeconds: deleteDays * 24 * 60 * 60,
-      });
+    await interaction.guild.members.ban(targetUser.id, {
+      reason: `${reason} | Banido por ${interaction.user.tag}`,
+      deleteMessageSeconds: deleteDays * 24 * 60 * 60,
+    });
 
-      const settings = context.store.get(interaction.guildId);
+    const embed = new EmbedBuilder()
+      .setColor('#ED4245')
+      .setTitle('🔨 Membro Banido')
+      .setDescription(
+        `**Usuário:** ${targetUser.tag} (\`${targetUser.id}\`)\n` +
+          `**Autor:** ${interaction.user}\n` +
+          `**Motivo:** ${reason}`,
+      )
+      .setTimestamp();
 
-      const embed = new EmbedBuilder()
-        .setColor('#ED4245')
-        .setTitle('🔨 Membro Banido')
-        .setDescription(
-          `**Usuário:** ${targetUser.tag} (\`${targetUser.id}\`)\n` +
-            `**Autor:** ${interaction.user}\n` +
-            `**Motivo:** ${reason}`,
-        )
-        .setTimestamp();
-
-      await interaction.editReply({ embeds: [embed] });
-    } catch (error) {
-      await interaction.editReply({ content: `❌ Falha ao banir o usuário: ${error}` });
-    }
+    await interaction.editReply({ embeds: [embed] });
   },
 };

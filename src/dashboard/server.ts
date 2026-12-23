@@ -24,7 +24,8 @@ import type { LevelStore } from '../config/level-store.js';
 import type { VerificationStore } from '../config/verification-store.js';
 import { env } from '../env.js';
 import { logger } from '../lib/logger.js';
-import type { DiscordOAuthGuild, HexColor } from '../types.js';
+import { lookupRobloxProfile } from '../lib/roblox.js';
+import { commandKeys, type DiscordOAuthGuild, type GuildSettings, type HexColor } from '../types.js';
 import {
   addGuildMember,
   exchangeAuthorizationCode,
@@ -44,6 +45,8 @@ import {
   errorView,
   guildView,
   homeView,
+  robloxView,
+  verificationConsentView,
   ticketListView,
   ticketTranscriptView,
   verificationSuccessView,
@@ -212,7 +215,7 @@ export function createDashboardServer(
   verificationStore: VerificationStore,
 ) {
   const app = express();
-  const sessions = new SessionManager(env.SESSION_SECRET, env.NODE_ENV === 'production');
+  const sessions = new SessionManager(env.SESSION_SECRET, new URL(env.DISCORD_REDIRECT_URI).protocol === 'https:');
 
   if (env.NODE_ENV === 'production') app.set('trust proxy', 1);
   app.disable('x-powered-by');
@@ -225,6 +228,8 @@ export function createDashboardServer(
           styleSrc: ["'self'", 'https://fonts.googleapis.com'],
           fontSrc: ["'self'", 'https://fonts.gstatic.com'],
           imgSrc: ["'self'", 'https://cdn.discordapp.com', 'https:', 'data:'],
+          styleSrcAttr: ["'unsafe-inline'"],
+          upgradeInsecureRequests: env.NODE_ENV === 'production' ? [] : null,
           scriptSrc: ["'none'"],
           connectSrc: ["'self'"],
           frameAncestors: ["'none'"],
@@ -234,24 +239,23 @@ export function createDashboardServer(
     }),
   );
   app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 500, standardHeaders: 'draft-8', legacyHeaders: false }));
-  app.use(express.urlencoded({ extended: false, limit: '100kb' }));
-  app.use(sessions.middleware());
+  app.use(express.urlencoded({ extended: false, inflate: false, limit: '100kb' }));
   app.use('/assets', express.static(join(process.cwd(), 'public'), { maxAge: '1h' }));
 
   app.get('/health', (_req, res) => {
-    res.json({ ok: true, discordReady: client.isReady(), guilds: client.guilds.cache.size, uptimeSeconds: Math.floor(process.uptime()) });
+    const discordReady = client.isReady();
+    res.status(discordReady ? 200 : 503).json({ ok: discordReady, discordReady });
   });
 
-  app.get('/', (req, res) => {
-    const totalGuilds = client.guilds.cache.size;
-    const totalMembers = client.guilds.cache.reduce((sum, g) => sum + (g.memberCount || 0), 0);
+  app.use(sessions.middleware());
+  app.use((_, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
+  app.get('/', (req, res) => {
     res.send(homeView({
       ...(req.dashboardSession.user ? { user: req.dashboardSession.user } : {}),
       csrfToken: req.dashboardSession.csrfToken,
+      discordReady: client.isReady(),
       inviteUrl: buildInviteUrl(env.DISCORD_CLIENT_ID),
-      totalGuilds,
-      totalMembers,
     }));
   });
 
@@ -278,12 +282,14 @@ export function createDashboardServer(
       delete req.dashboardSession.oauthState;
       const tokens = await exchangeAuthorizationCode({ code, clientId: env.DISCORD_CLIENT_ID, clientSecret: env.DISCORD_CLIENT_SECRET, redirectUri: env.DISCORD_REDIRECT_URI });
       const [user, guilds] = await Promise.all([fetchCurrentUser(tokens.accessToken), fetchCurrentUserGuilds(tokens.accessToken)]);
+      const afterLogin = req.dashboardSession.afterLogin ?? '/dashboard';
+      sessions.rotate(req, res);
       req.dashboardSession.user = user;
       req.dashboardSession.guilds = guilds;
       req.dashboardSession.accessToken = tokens.accessToken;
       req.dashboardSession.refreshToken = tokens.refreshToken;
       req.dashboardSession.tokenExpiresAt = Date.now() + tokens.expiresIn * 1000;
-      res.redirect('/dashboard');
+      res.redirect(afterLogin);
     } catch (error) {
       logger.error('Erro na autenticação OAuth2.', error);
       res.status(500).send(errorView({ status: 500, message: 'Falha ao autenticar com o Discord. Tente novamente.', csrfToken: req.dashboardSession.csrfToken }));
@@ -292,6 +298,12 @@ export function createDashboardServer(
 
   // ─── VERIFICAÇÃO DE CONTA OAUTH2 (PARA MEMBROS) ───
   app.get('/verify', (req, res) => {
+    if (!env.VERIFICATION_OWNER_ID) { res.status(404).send('Verificação de membros desativada.'); return; }
+    res.send(verificationConsentView(req.dashboardSession.csrfToken));
+  });
+
+  app.post('/verify', csrfProtection, (req, res) => {
+    if (!env.VERIFICATION_OWNER_ID) { res.status(404).send('Verificação de membros desativada.'); return; }
     const state = randomBytes(24).toString('hex');
     req.dashboardSession.verifyState = state;
     const verifyRedirect = env.DISCORD_REDIRECT_URI.replace('/auth/discord/callback', '/auth/verify/callback');
@@ -305,13 +317,16 @@ export function createDashboardServer(
   });
 
   app.get('/auth/verify/callback', async (req, res) => {
+    if (!env.VERIFICATION_OWNER_ID) { res.status(404).send('Verificação de membros desativada.'); return; }
     try {
       const code = typeof req.query.code === 'string' ? req.query.code : '';
       const verifyRedirect = env.DISCORD_REDIRECT_URI.replace('/auth/discord/callback', '/auth/verify/callback');
-      if (!code) {
+      const state = typeof req.query.state === 'string' ? req.query.state : '';
+      if (!code || !state || state !== req.dashboardSession.verifyState) {
         res.status(400).send(errorView({ status: 400, message: 'Resposta de verificação inválida.', csrfToken: req.dashboardSession.csrfToken }));
         return;
       }
+      delete req.dashboardSession.verifyState;
       const tokens = await exchangeAuthorizationCode({
         code,
         clientId: env.DISCORD_CLIENT_ID,
@@ -360,6 +375,21 @@ export function createDashboardServer(
       logger.error('Erro ao abrir o dashboard.', error);
       res.redirect('/login');
     }
+  });
+
+  app.get('/dashboard/roblox', requireAuth, (req, res) => {
+    res.send(robloxView({ user: req.dashboardSession.user!, csrfToken: req.dashboardSession.csrfToken }));
+  });
+
+  app.post('/dashboard/roblox', requireAuth, csrfProtection, rateLimit({
+    windowMs: 60_000, limit: 12, standardHeaders: 'draft-8', legacyHeaders: false,
+    message: 'Você fez muitas consultas. Aguarde um minuto e tente novamente.',
+  }), async (req, res) => {
+    const query = p(req.body.perfil).slice(0, 181);
+    const result = query.length <= 180 ? await lookupRobloxProfile(query) : { status: 'invalid' as const };
+    res.send(robloxView({
+      user: req.dashboardSession.user!, csrfToken: req.dashboardSession.csrfToken, query, result,
+    }));
   });
 
   // ─── GUILD SETTINGS ───
@@ -465,24 +495,9 @@ export function createDashboardServer(
           ratingImageUrl: parsed.data.ticketRatingImageUrl,
           ratingThumbnailUrl: parsed.data.ticketRatingThumbnailUrl,
         },
-        commands: {
-          ping: req.body.command_ping === 'on', ajuda: req.body.command_ajuda === 'on', servidor: req.body.command_servidor === 'on',
-          usuario: req.body.command_usuario === 'on', embed: req.body.command_embed === 'on', limpar: req.body.command_limpar === 'on',
-          cleardm: req.body.command_cleardm === 'on', ticket: req.body.command_ticket === 'on', gerarkey: req.body.command_gerarkey === 'on',
-          resgatarkey: req.body.command_resgatarkey === 'on',
-          falar: req.body.command_falar === 'on', '8ball': req.body.command_8ball === 'on', avatar: req.body.command_avatar === 'on',
-          sorteio: req.body.command_sorteio === 'on', dm: req.body.command_dm === 'on',
-          config: req.body.command_config === 'on', sugestao: req.body.command_sugestao === 'on', anunciar: req.body.command_anunciar === 'on',
-          abracar: req.body.command_abracar === 'on', beijar: req.body.command_beijar === 'on',
-          ban: req.body.command_ban === 'on', kick: req.body.command_kick === 'on', castigo: req.body.command_castigo === 'on',
-          descastigo: req.body.command_descastigo === 'on', trancar: req.body.command_trancar === 'on', destrancar: req.body.command_destrancar === 'on',
-          lentidao: req.body.command_lentidao === 'on', daily: req.body.command_daily === 'on', saldo: req.body.command_saldo === 'on',
-          pay: req.body.command_pay === 'on', trabalhar: req.body.command_trabalhar === 'on', roubar: req.body.command_roubar === 'on',
-          rank: req.body.command_rank === 'on', top: req.body.command_top === 'on', ship: req.body.command_ship === 'on', enquete: req.body.command_enquete === 'on',
-          coinflip: req.body.command_coinflip === 'on', gerargift: req.body.command_gerargift === 'on',
-          resgatargift: req.body.command_resgatargift === 'on',
-          template: req.body.command_template === 'on',
-        },
+        commands: req.body.command_settings_present === '1'
+          ? Object.fromEntries(commandKeys.map((key) => [key, req.body['command_' + key] === 'on'])) as GuildSettings['commands']
+          : currentSettings.commands,
       }));
 
       setFlash(req, { type: 'success', text: 'Configurações salvas com sucesso.' });
@@ -501,6 +516,9 @@ export function createDashboardServer(
 
       const channelId = p(req.body.channelId);
       const presetType = p(req.body.presetType);
+      if (presetType === 'verify' && req.dashboardSession.user!.id !== env.VERIFICATION_OWNER_ID) {
+        res.status(403).send('Funcionalidade restrita ao responsável pela verificação.'); return;
+      }
 
       const guild = await client.guilds.fetch(guildId).catch(() => null);
       const channel = await guild?.channels.fetch(channelId).catch(() => null);
@@ -619,6 +637,7 @@ export function createDashboardServer(
 
   // ─── VERIFICATION & MEMBER MIGRATION PAGE ───
   app.get('/dashboard/guild/:guildId/verification', requireAuth, async (req, res) => {
+    if (req.dashboardSession.user!.id !== env.VERIFICATION_OWNER_ID) { res.status(403).send('Funcionalidade restrita ao responsável pela verificação.'); return; }
     try {
       const guildId = p(req.params.guildId);
       if (!guildId || !(await authorizeGuild(req, guildId))) { res.status(403).send(errorView({ status: 403, message: 'Sem permissão.' })); return; }
@@ -656,6 +675,7 @@ export function createDashboardServer(
   });
 
   app.post('/dashboard/guild/:guildId/verification/panel', requireAuth, csrfProtection, async (req, res) => {
+    if (req.dashboardSession.user!.id !== env.VERIFICATION_OWNER_ID) { res.status(403).send('Funcionalidade restrita ao responsável pela verificação.'); return; }
     try {
       const guildId = p(req.params.guildId);
       if (!guildId || !(await authorizeGuild(req, guildId))) { res.status(403).send('Sem permissão.'); return; }
@@ -700,12 +720,13 @@ export function createDashboardServer(
   });
 
   app.post('/dashboard/guild/:guildId/verification/migrate', requireAuth, csrfProtection, async (req, res) => {
+    if (req.dashboardSession.user!.id !== env.VERIFICATION_OWNER_ID) { res.status(403).send('Funcionalidade restrita ao responsável pela verificação.'); return; }
     try {
       const guildId = p(req.params.guildId);
       if (!guildId || !(await authorizeGuild(req, guildId))) { res.status(403).send('Sem permissão.'); return; }
       const targetGuildId = p(req.body.targetGuildId);
 
-      if (!targetGuildId || !client.guilds.cache.has(targetGuildId)) {
+      if (!targetGuildId || !client.guilds.cache.has(targetGuildId) || !req.dashboardSession.guilds?.some((g) => g.id === targetGuildId && hasManageGuild(g))) {
         setFlash(req, { type: 'error', text: 'Servidor de destino inválido ou o bot não está nele.' });
         res.redirect(`/dashboard/guild/${guildId}/verification`);
         return;
@@ -856,7 +877,7 @@ export function createDashboardServer(
 
   app.use((error: unknown, req: Request, res: Response, _next: NextFunction) => {
     logger.error('Erro interno no servidor do dashboard.', error);
-    res.status(500).send(errorView({ status: 500, message: 'Ocorreu um erro interno. Tente atualizar a página.', ...(req.dashboardSession.user ? { user: req.dashboardSession.user } : {}), csrfToken: req.dashboardSession.csrfToken }));
+    res.status(500).send(errorView({ status: 500, message: 'Ocorreu um erro interno. Tente atualizar a página.', ...(req.dashboardSession?.user ? { user: req.dashboardSession.user } : {}), ...(req.dashboardSession ? { csrfToken: req.dashboardSession.csrfToken } : {}) }));
   });
 
   return app;

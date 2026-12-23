@@ -1,4 +1,6 @@
 import { resolve } from 'node:path';
+import { Events } from 'discord.js';
+import { commandRegistration } from './bot/commands/index.js';
 import { createBotClient } from './bot/client.js';
 import { ConfigStore } from './config/store.js';
 import { ProductStore } from './config/product-store.js';
@@ -33,10 +35,21 @@ await Promise.all([
 ]);
 
 const client = createBotClient(store, productStore, ticketStore, keyStore, economyStore, giftStore, levelStore, verificationStore);
+if (env.REGISTER_COMMANDS_ON_START) {
+  client.once(Events.ClientReady, async (readyClient) => {
+    try {
+      const body = commandRegistration(false);
+      await readyClient.application.commands.set(body);
+      logger.info(body.length + ' comandos globais registrados.');
+    } catch (error) {
+      logger.error('Não foi possível registrar os comandos globais.', error);
+    }
+  });
+}
 await client.login(env.DISCORD_TOKEN);
 
 const app = createDashboardServer(client, store, productStore, ticketStore, keyStore, economyStore, levelStore, verificationStore);
-const server = app.listen(env.PORT, () => {
+const server = app.listen(env.PORT, '0.0.0.0', () => {
   logger.info(`Dashboard disponível em http://localhost:${env.PORT}.`);
 });
 

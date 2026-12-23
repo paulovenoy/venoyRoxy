@@ -1,4 +1,4 @@
-import type { ChatInputCommandInteraction, Client } from 'discord.js';
+import type { ChatInputCommandInteraction, Client, RESTPostAPIChatInputApplicationCommandsJSONBody } from 'discord.js';
 import type { ConfigStore } from './config/store.js';
 import type { ProductStore } from './config/product-store.js';
 import type { TicketStore } from './config/ticket-store.js';
@@ -50,6 +50,10 @@ export const commandKeys = [
   'abracar',
   'beijar',
   'template',
+  'roblox',
+  'painel',
+  'suporte',
+  'status',
 ] as const;
 
 export type CommandKey = (typeof commandKeys)[number];
@@ -140,9 +144,10 @@ export interface CommandContext {
 
 export interface BotCommand {
   key: CommandKey;
+  inDirectMessages?: true;
   data: {
     readonly name: string;
-    toJSON(): unknown;
+    toJSON(): RESTPostAPIChatInputApplicationCommandsJSONBody;
   };
   execute(
     interaction: ChatInputCommandInteraction,

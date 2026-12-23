@@ -5,6 +5,7 @@ import {
   PermissionFlagsBits,
   MessageFlags,
 } from 'discord.js';
+import { fetchModerationTarget, moderationTargetError } from '../moderation.js';
 import type { BotCommand } from '../../types.js';
 
 export const kick: BotCommand = {
@@ -15,12 +16,12 @@ export const kick: BotCommand = {
     .setDefaultMemberPermissions(PermissionFlagsBits.KickMembers)
     .setContexts(InteractionContextType.Guild)
     .addUserOption((option) =>
-      option.setName('usuario').setDescription('Membro a ser expulsom').setRequired(true),
+      option.setName('usuario').setDescription('Membro a ser expulso').setRequired(true),
     )
     .addStringOption((option) =>
-      option.setName('motivo').setDescription('Motivo da expulsão').setMaxLength(500),
+      option.setName('motivo').setDescription('Motivo da expulsão').setMaxLength(400),
     ),
-  async execute(interaction, context) {
+  async execute(interaction) {
     if (!interaction.guildId || !interaction.guild) return;
 
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
@@ -28,7 +29,12 @@ export const kick: BotCommand = {
     const targetUser = interaction.options.getUser('usuario', true);
     const reason = interaction.options.getString('motivo') ?? 'Sem motivo informado';
 
-    const member = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
+    const member = await fetchModerationTarget(interaction.guild, targetUser.id);
+    const targetError = await moderationTargetError(interaction.guild, interaction.user.id, targetUser.id, member);
+    if (targetError) {
+      await interaction.editReply({ content: targetError });
+      return;
+    }
 
     if (!member) {
       await interaction.editReply({ content: '❌ Membro não encontrado no servidor.' });
@@ -40,24 +46,18 @@ export const kick: BotCommand = {
       return;
     }
 
-    try {
-      await member.kick(`${reason} | Expulso por ${interaction.user.tag}`);
+    await member.kick(`${reason} | Expulso por ${interaction.user.tag}`);
 
-      const settings = context.store.get(interaction.guildId);
+    const embed = new EmbedBuilder()
+      .setColor('#FEE75C')
+      .setTitle('👢 Membro Expulso')
+      .setDescription(
+        `**Usuário:** ${targetUser.tag} (\`${targetUser.id}\`)\n` +
+          `**Autor:** ${interaction.user}\n` +
+          `**Motivo:** ${reason}`,
+      )
+      .setTimestamp();
 
-      const embed = new EmbedBuilder()
-        .setColor('#FEE75C')
-        .setTitle('👢 Membro Expulso')
-        .setDescription(
-          `**Usuário:** ${targetUser.tag} (\`${targetUser.id}\`)\n` +
-            `**Autor:** ${interaction.user}\n` +
-            `**Motivo:** ${reason}`,
-        )
-        .setTimestamp();
-
-      await interaction.editReply({ embeds: [embed] });
-    } catch (error) {
-      await interaction.editReply({ content: `❌ Falha ao expulsar o usuário: ${error}` });
-    }
+    await interaction.editReply({ embeds: [embed] });
   },
 };

@@ -1,3 +1,6 @@
+import { commands } from '../bot/commands/index.js';
+import { env } from '../env.js';
+import { robloxLookupMessages, type RobloxLookup } from '../lib/roblox.js';
 import type { Guild, Role } from 'discord.js';
 import type {
   DiscordOAuthGuild,
@@ -107,14 +110,15 @@ function layout(options: {
 
   const navItems = [
     { section: 'MENU' },
-    { id: 'dashboard', icon: '🎛️', title: 'Dashboard', href: '/dashboard' },
+    { id: 'dashboard', icon: '🎛️', title: 'Servidores', href: '/dashboard' },
+    { id: 'roblox', icon: '🎮', title: 'Consultar Roblox', href: '/dashboard/roblox' },
     ...(guildId
       ? [
           { section: 'CONFIGURAÇÕES' },
           { id: 'settings', icon: '⚙️', title: 'Servidor', href: `/dashboard/guild/${guildId}` },
           { section: 'RECURSOS' },
           { id: 'tickets', icon: '🎫', title: 'Tickets', href: `/dashboard/guild/${guildId}/tickets` },
-          { id: 'verification', icon: '🔐', title: 'Verificação', href: `/dashboard/guild/${guildId}/verification` },
+          ...(options.user?.id === env.VERIFICATION_OWNER_ID ? [{ id: 'verification', icon: '🔐', title: 'Verificação', href: `/dashboard/guild/${guildId}/verification` }] : []),
           { id: 'economy', icon: '🪙', title: 'RoxyCoins', href: `/dashboard/guild/${guildId}/economy` },
         ]
       : []),
@@ -138,7 +142,7 @@ function layout(options: {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(options.title)} · Roxy Assistente</title>
-  <link rel="stylesheet" href="/assets/dashboard.css?v=30">
+  <link rel="stylesheet" href="/assets/dashboard.css?v=31">
 </head>
 <body>
   <div class="ambient-blur"></div>
@@ -150,11 +154,6 @@ function layout(options: {
         <img src="/assets/mascot.png" class="brand-roxy-avatar" alt="Roxy Mascot">
         <span>Roxy Assistente</span>
       </a>
-
-      <div class="header-search">
-        <span style="color:var(--muted);font-size:0.8rem">🔍</span>
-        <input type="text" placeholder="Filtrar servidores, módulos, comandos...">
-      </div>
 
       ${authBadge}
     </header>
@@ -176,33 +175,83 @@ export function homeView(options: {
   user?: DiscordOAuthUser;
   csrfToken: string;
   inviteUrl: string;
-  totalGuilds?: number;
-  totalMembers?: number;
+  discordReady: boolean;
 }): string {
-  const mainBtn = options.user
-    ? '<a class="btn-pill btn-cyan" style="padding:10px 24px;font-size:0.9rem" href="/dashboard">🚀 Abrir Dashboard</a>'
-    : '<a class="btn-pill btn-cyan" style="padding:10px 24px;font-size:0.9rem" href="/login">⚡ Entrar com Discord</a>';
+  const action = options.user
+    ? '<a class="btn-pill btn-cyan" href="/dashboard">Abrir painel</a>'
+    : '<a class="btn-pill btn-cyan" href="/login">Entrar com Discord</a>';
 
   return layout({
     title: 'Início',
     ...(options.user ? { user: options.user } : {}),
     csrfToken: options.csrfToken,
     content: `
-      <div style="display:grid;grid-template-columns:1.2fr 0.8fr;gap:36px;align-items:center;padding:20px 0">
+      <section class="roxy-home">
         <div>
-          <span style="display:inline-block;padding:4px 12px;background:rgba(156,223,5,0.12);border:1px solid rgba(156,223,5,0.3);border-radius:20px;color:var(--primary);font-size:0.75rem;font-weight:800;margin-bottom:14px">● BOT OFICIAL ROXY V2.0</span>
-          <h1 style="font-size:2.5rem;font-weight:900;line-height:1.1;margin-bottom:14px">Sua comunidade no Discord gerenciada com elegância.</h1>
-          <p style="color:var(--muted);font-size:0.98rem;margin-bottom:24px">Tickets com resposta automática por IA, criação de calls privadas, nivelamento XP, economia e gerenciamento completo.</p>
-          <div style="display:flex;gap:14px">${mainBtn} <a class="btn-pill btn-purple" style="padding:10px 24px;font-size:0.9rem" href="${escapeHtml(options.inviteUrl)}" target="_blank">➕ Adicionar Bot</a></div>
+          <p class="roxy-connection">${options.discordReady ? '● Roxy conectada ao Discord' : '◌ Roxy desconectada do Discord'}</p>
+          <h1>Gerencie sua comunidade com a Roxy</h1>
+          <p>Configure tickets, moderação e RoxyCoins. Consulte perfis públicos do Roblox pelo painel ou pelo Discord.</p>
+          <div class="roxy-actions">${action}
+            <a class="btn-pill btn-purple" href="${escapeHtml(options.inviteUrl)}">Adicionar ao Discord</a>
+          </div>
         </div>
-
-        <div class="panel-box" style="text-align:center;padding:32px">
-          <img src="/assets/mascot.png" alt="Mascote Roxy" style="width:80px;height:80px;border-radius:50%;border:3px solid var(--primary);box-shadow:0 0 25px var(--primary-glow);margin-bottom:14px">
-          <h2 style="font-size:1.3rem;font-weight:900;margin-bottom:4px">Mascote Roxy</h2>
-          <p style="color:var(--muted);font-size:0.84rem">Assistente oficial do Discord.</p>
-        </div>
-      </div>`,
+        <img width="180" height="180" src="/assets/mascot.png" alt="">
+      </section>`,
   });
+}
+
+export function robloxView(options: {
+  user: DiscordOAuthUser;
+  csrfToken: string;
+  query?: string;
+  result?: RobloxLookup;
+}): string {
+  const result = options.result;
+  let details = '';
+  if (result?.status === 'found') {
+    const { profile } = result;
+    const created = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(profile.created));
+    details = `<section class="panel-box roxy-tool" aria-labelledby="profile-name">
+      <h2 id="profile-name">${escapeHtml(profile.displayName)}</h2>
+      <p>@${escapeHtml(profile.name)}</p>
+      <dl class="roxy-profile">
+        <div><dt>ID</dt><dd>${escapeHtml(profile.id)}</dd></div>
+        <div><dt>Conta criada</dt><dd>${escapeHtml(created)}</dd></div>
+        <div><dt>Situação</dt><dd>${profile.isBanned ? 'Banida' : 'Sem banimento informado'}</dd></div>
+        <div><dt>Selo verificado</dt><dd>${profile.hasVerifiedBadge ? 'Sim' : 'Sem selo informado'}</dd></div>
+      </dl>
+      <a class="btn-pill btn-purple" href="${escapeHtml(profile.url)}">Abrir perfil no Roblox</a>
+    </section>`;
+  } else if (result) {
+    details = `<p class="flash-box flash-error roxy-tool" role="alert">${escapeHtml(robloxLookupMessages[result.status])}</p>`;
+  }
+  return layout({
+    title: 'Consultar Roblox', user: options.user, csrfToken: options.csrfToken, activePage: 'roblox',
+    content: `<section class="panel-box roxy-tool">
+      <h1>Consultar perfil do Roblox</h1>
+      <p>Busque pelo @username, ID numérico ou link do perfil público.</p>
+      <form method="post" action="/dashboard/roblox">
+        <input type="hidden" name="_csrf" value="${escapeHtml(options.csrfToken)}">
+        <div class="field"><label for="perfil">Perfil do Roblox</label>
+          <input id="perfil" name="perfil" type="text" value="${escapeHtml(options.query)}"
+            maxlength="180" autocomplete="off" spellcheck="false" required>
+        </div>
+        <button class="btn-pill btn-cyan" type="submit">Consultar</button>
+      </form>
+    </section>${details}`,
+  });
+}
+
+export function verificationConsentView(csrfToken: string): string {
+  return layout({ title: 'Verificação do Discord', content: `
+    <section class="panel-box roxy-tool">
+      <h1>Verificação do Discord</h1>
+      <p>Ao continuar, a Roxy registra sua conta e salva uma autorização do Discord. O responsável pela verificação pode usar essa autorização para adicionar sua conta a um servidor em caso de migração.</p>
+      <form method="post" action="/verify">
+        <input type="hidden" name="_csrf" value="${escapeHtml(csrfToken)}">
+        <button class="btn-pill btn-cyan" type="submit">Continuar com Discord</button>
+      </form>
+    </section>` });
 }
 
 export function dashboardView(options: {
@@ -322,7 +371,7 @@ export function guildView(options: {
         </div>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 300px;gap:20px">
+      <div class="guild-settings-grid">
         <div>
           <form method="post" action="/dashboard/guild/${escapeHtml(guild.id)}/settings" class="form-stack">
             <input type="hidden" name="_csrf" value="${escapeHtml(csrfToken)}">
@@ -481,33 +530,8 @@ export function guildView(options: {
             <div class="panel-box">
               <div class="panel-title">⚡ Gerenciador de Comandos Slash</div>
               <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:12px">
-                ${commandToggle('rank', 'Ver cartão de Nível e XP (/rank)', settings)}
-                ${commandToggle('top', 'Leaderboard (/top)', settings)}
-                ${commandToggle('ship', 'Compatibilidade (/ship)', settings)}
-                ${commandToggle('enquete', 'Criar enquete (/enquete)', settings)}
-                ${commandToggle('ticket', 'Tickets (/ticket)', settings)}
-                ${commandToggle('daily', 'RoxyCoins diárias (/daily)', settings)}
-                ${commandToggle('saldo', 'Consultar saldo (/saldo)', settings)}
-                ${commandToggle('pay', 'Transferir moedas (/pay)', settings)}
-                ${commandToggle('trabalhar', 'Trabalhar (/trabalhar)', settings)}
-                ${commandToggle('roubar', 'Roubar (/roubar)', settings)}
-                ${commandToggle('coinflip', 'Apostar (/coinflip)', settings)}
-                ${commandToggle('ban', 'Banir (/ban)', settings)}
-                ${commandToggle('kick', 'Expulsar (/kick)', settings)}
-                ${commandToggle('castigo', 'Silenciar (/castigo)', settings)}
-                ${commandToggle('descastigo', 'Remover silenciamento (/descastigo)', settings)}
-                ${commandToggle('trancar', 'Trancar canal (/trancar)', settings)}
-                ${commandToggle('destrancar', 'Destrancar (/destrancar)', settings)}
-                ${commandToggle('lentidao', 'Modo lento (/lentidao)', settings)}
-                ${commandToggle('limpar', 'Limpar mensagens (/limpar)', settings)}
-                ${commandToggle('cleardm', 'Limpar DM (/cleardm)', settings)}
-                ${commandToggle('ping', 'Latência (/ping)', settings)}
-                ${commandToggle('ajuda', 'Central de ajuda (/ajuda)', settings)}
-                ${commandToggle('servidor', 'Info do servidor (/servidor)', settings)}
-                ${commandToggle('usuario', 'Perfil (/usuario)', settings)}
-                ${commandToggle('embed', 'Enviar embed (/embed)', settings)}
-                ${commandToggle('gerarkey', 'Gerar chave (/gerarkey)', settings)}
-                ${commandToggle('resgatarkey', 'Resgatar chave (/resgatarkey)', settings)}
+                <input type="hidden" name="command_settings_present" value="1">
+                ${commands.map((command) => commandToggle(command.key, command.data.toJSON().description, settings)).join('')}
               </div>
             </div>
 
@@ -526,7 +550,7 @@ export function guildView(options: {
                 <label>Modelo</label>
                 <select name="presetType" required>
                   <option value="rules">📜 Termos & Regras</option>
-                  <option value="verify">🔐 Painel de Verificação</option>
+                  ${options.user.id === env.VERIFICATION_OWNER_ID ? '<option value="verify">🔐 Painel de Verificação</option>' : ''}
                   <option value="level">⭐ Level UP & XP</option>
                   <option value="ticket">🎫 Central de Tickets</option>
                 </select>

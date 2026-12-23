@@ -13,6 +13,7 @@ export interface FlashMessage {
 export interface DashboardSession {
   csrfToken: string;
   oauthState?: string;
+  afterLogin?: string;
   verifyState?: string;
   user?: DiscordOAuthUser;
   guilds?: DiscordOAuthGuild[];
@@ -91,6 +92,15 @@ export class SessionManager {
     };
   }
 
+  public rotate(req: Request, res: Response): void {
+    this.sessions.delete(req.dashboardSessionId);
+    const id = randomBytes(32).toString('hex');
+    req.dashboardSessionId = id;
+    req.dashboardSession = { csrfToken: randomBytes(24).toString('hex') };
+    this.sessions.set(id, { value: req.dashboardSession, expiresAt: Date.now() + this.maxAgeMs });
+    this.setCookie(res, id);
+  }
+
   public destroy(req: Request, res: Response): void {
     this.sessions.delete(req.dashboardSessionId);
     const secure = this.secureCookie ? '; Secure' : '';
@@ -140,6 +150,7 @@ export function requireAuth(
   next: NextFunction,
 ): void {
   if (!req.dashboardSession.user || !req.dashboardSession.accessToken) {
+    if (req.method === 'GET' && /^\/dashboard(?:\/|$)/.test(req.path)) req.dashboardSession.afterLogin = req.path;
     res.redirect('/login');
     return;
   }

@@ -5,6 +5,7 @@ import {
   PermissionFlagsBits,
   MessageFlags,
 } from 'discord.js';
+import { fetchModerationTarget, moderationTargetError } from '../moderation.js';
 import type { BotCommand } from '../../types.js';
 
 export const castigo: BotCommand = {
@@ -26,9 +27,9 @@ export const castigo: BotCommand = {
         .setRequired(true),
     )
     .addStringOption((option) =>
-      option.setName('motivo').setDescription('Motivo do castigo').setMaxLength(500),
+      option.setName('motivo').setDescription('Motivo do castigo').setMaxLength(400),
     ),
-  async execute(interaction, context) {
+  async execute(interaction) {
     if (!interaction.guildId || !interaction.guild) return;
 
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
@@ -37,7 +38,12 @@ export const castigo: BotCommand = {
     const minutes = interaction.options.getInteger('minutos', true);
     const reason = interaction.options.getString('motivo') ?? 'Sem motivo informado';
 
-    const member = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
+    const member = await fetchModerationTarget(interaction.guild, targetUser.id);
+    const targetError = await moderationTargetError(interaction.guild, interaction.user.id, targetUser.id, member);
+    if (targetError) {
+      await interaction.editReply({ content: targetError });
+      return;
+    }
 
     if (!member) {
       await interaction.editReply({ content: '❌ Membro não encontrado no servidor.' });
@@ -49,26 +55,20 @@ export const castigo: BotCommand = {
       return;
     }
 
-    try {
-      const durationMs = minutes * 60 * 1000;
-      await member.timeout(durationMs, `${reason} | Aplicado por ${interaction.user.tag}`);
+    const durationMs = minutes * 60 * 1000;
+    await member.timeout(durationMs, `${reason} | Aplicado por ${interaction.user.tag}`);
 
-      const settings = context.store.get(interaction.guildId);
+    const embed = new EmbedBuilder()
+      .setColor('#F5A623')
+      .setTitle('🔇 Membro em Castigo')
+      .setDescription(
+        `**Usuário:** ${targetUser.tag} (\`${targetUser.id}\`)\n` +
+          `**Duração:** ${minutes} minuto(s)\n` +
+          `**Autor:** ${interaction.user}\n` +
+          `**Motivo:** ${reason}`,
+      )
+      .setTimestamp();
 
-      const embed = new EmbedBuilder()
-        .setColor('#F5A623')
-        .setTitle('🔇 Membro em Castigo')
-        .setDescription(
-          `**Usuário:** ${targetUser.tag} (\`${targetUser.id}\`)\n` +
-            `**Duração:** ${minutes} minuto(s)\n` +
-            `**Autor:** ${interaction.user}\n` +
-            `**Motivo:** ${reason}`,
-        )
-        .setTimestamp();
-
-      await interaction.editReply({ embeds: [embed] });
-    } catch (error) {
-      await interaction.editReply({ content: `❌ Falha ao aplicar castigo: ${error}` });
-    }
+    await interaction.editReply({ embeds: [embed] });
   },
 };

@@ -1,3 +1,5 @@
+import { InteractionContextType } from 'discord.js';
+import { painel, roblox, status, suporte } from './assistant.js';
 import type { BotCommand } from '../../types.js';
 import { abracar } from './hug.js';
 import { beijar } from './kiss.js';
@@ -81,4 +83,21 @@ export const commands: BotCommand[] = [
   abracar,
   beijar,
   templateCommand,
+  painel,
+  roblox,
+  status,
+  suporte,
 ];
+
+export function commandRegistration(guildOnly: boolean) {
+  return commands.map((command) => {
+    const definition = command.data.toJSON();
+    delete definition.contexts;
+    return guildOnly ? definition : {
+      ...definition,
+      contexts: command.inDirectMessages
+        ? [InteractionContextType.Guild, InteractionContextType.BotDM]
+        : [InteractionContextType.Guild],
+    };
+  });
+}

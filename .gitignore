@@ -8,3 +8,7 @@ data/guild-config.json
 data/*.tmp
 .DS_Store
 Thumbs.db
+
+# Dados da instância, gerados em execução
+/data/*.json
+!/data/channel-templates.json

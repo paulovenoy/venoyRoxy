@@ -3,6 +3,7 @@ import type { BotCommand } from '../../types.js';
 
 export const avatar: BotCommand = {
   key: 'avatar',
+  inDirectMessages: true,
   data: new SlashCommandBuilder()
     .setName('avatar')
     .setDescription('Mostra o avatar de um usuário')
@@ -11,11 +12,9 @@ export const avatar: BotCommand = {
         .setDescription('O usuário para ver o avatar')
     ),
   async execute(interaction, context) {
-    if (!interaction.guildId) return;
-
     const user = interaction.options.getUser('usuario') || interaction.user;
-    const guildSettings = context.store.get(interaction.guildId);
-    const color = guildSettings?.defaultEmbedColor || '#0099ff';
+    const guildSettings = interaction.guildId ? context.store.get(interaction.guildId) : undefined;
+    const color = guildSettings?.defaultEmbedColor ?? '#9CDF05';
 
     const avatarUrl = user.displayAvatarURL({ size: 4096 });
     const pngUrl = user.displayAvatarURL({ extension: 'png', size: 4096 });

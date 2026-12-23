@@ -50,7 +50,7 @@ Configure o cargo de entrada e o canal de logs. Se você administra duas comunid
 http://localhost:3000/auth/discord/callback
 ```
 
-Em produção, troque pelo domínio HTTPS usado no `.env`.
+Em produção, cadastre a mesma rota no domínio HTTPS do painel.
 
 ## 2. Configurar o projeto
 
@@ -68,7 +68,8 @@ DISCORD_REDIRECT_URI=http://localhost:3000/auth/discord/callback
 PORT=3000
 NODE_ENV=development
 SESSION_SECRET=uma_chave_grande_e_aleatoria_com_32_caracteres_ou_mais
-DEV_GUILD_ID=id_do_servidor_de_teste
+DEV_GUILD_ID=
+REGISTER_COMMANDS_ON_START=false
 ```
 
 Para gerar uma chave de sessão segura:
@@ -84,7 +85,22 @@ npm ci
 npm run deploy
 ```
 
-Com `DEV_GUILD_ID` preenchido, os comandos são registrados apenas no servidor de desenvolvimento e aparecem quase imediatamente. Com o campo vazio, serão registrados globalmente.
+Com `DEV_GUILD_ID` preenchido, o registro é restrito ao servidor de testes. Use `npm run deploy -- --global` para registrar globalmente, incluindo os comandos que funcionam nas DMs da Roxy.
+
+## Painel na Discloud
+
+O arquivo `discloud.config` atual mantém o deploy de bot. Para publicar bot e painel no mesmo processo, use `discloud.site.config.example` como `discloud.config` no pacote de upload e substitua `SEU_SUBDOMINIO` pelo nome criado na Discloud. O modo site exige o plano Platinum ou superior e a porta 8080. [Guia de subdomínios da Discloud](https://docs.discloud.com/en/faq/general-questions/how-to-create-a-subdomain)
+
+1. Faça backup dos JSON de `data/` e confira as variáveis do aplicativo atual na Discloud antes de atualizar. Inclua o `package-lock.json` no deploy para fixar as versões verificadas das dependências.
+2. Crie o subdomínio e registre `https://SEU_SUBDOMINIO.discloud.app/auth/discord/callback` no Discord Developer Portal, em **OAuth2 → Redirects**.
+3. Nas variáveis da Discloud, mantenha `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` e `SESSION_SECRET`. Configure `DISCORD_REDIRECT_URI` com a URL do passo anterior, `NODE_ENV=production`, `PORT=8080` e `REGISTER_COMMANDS_ON_START=true`. Depois de registrar os comandos, você pode remover essa última variável.
+4. Atualize a aplicação e abra `https://SEU_SUBDOMINIO.discloud.app/dashboard`. Se a mudança de tipo exigir outro aplicativo, copie os dados para ele e pare a instância antiga durante a troca. O endpoint `/health` indica se a conexão com o Discord está pronta.
+
+A verificação de membros do Discord com migração é opcional. Para habilitar, configure `VERIFICATION_OWNER_ID` com o ID Discord do responsável e cadastre também a URL `/auth/verify/callback` no mesmo domínio. Guarde os JSON de execução e os segredos fora do Git.
+
+## Perfis Roblox e DM
+
+Use `/roblox perfil:Roblox`, digite `roblox @Roblox` na DM da Roxy ou abra **Consultar Roblox** no painel. A busca aceita @username, ID e link de perfil, e exibe dados públicos. `/painel` abre o dashboard, `/status` exibe a conexão e `/suporte` orienta sobre tickets. Na DM, digite `menu` para voltar ao atendimento.
 
 ## 4. Iniciar
 
@@ -97,7 +113,6 @@ npm run dev
 Produção:
 
 ```bash
-npm run build
 npm start
 ```
 

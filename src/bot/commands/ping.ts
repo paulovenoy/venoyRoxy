@@ -3,13 +3,14 @@ import type { BotCommand } from '../../types.js';
 
 export const pingCommand: BotCommand = {
   key: 'ping',
+  inDirectMessages: true,
   data: new SlashCommandBuilder()
     .setName('ping')
     .setDescription('Mostra a latência atual do bot.'),
   async execute(interaction) {
     await interaction.reply({
       content: 'Calculando latência...',
-      flags: MessageFlags.Ephemeral,
+      ...(interaction.inGuild() ? { flags: MessageFlags.Ephemeral } : {}),
     });
 
     const latency = Date.now() - interaction.createdTimestamp;

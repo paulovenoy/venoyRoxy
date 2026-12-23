@@ -1,0 +1,14 @@
+.git/
+.env
+.env.local
+node_modules/
+dist/
+data/*.tmp
+data/guild-config.json
+data/economy.json
+data/gifts.json
+data/keys.json
+data/levels.json
+data/products.json
+data/tickets.json
+data/verified-users.json

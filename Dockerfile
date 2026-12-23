@@ -13,6 +13,6 @@ COPY package*.json ./
 RUN npm install --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
 COPY public ./public
-RUN mkdir -p /app/data
+COPY data/channel-templates.json ./data/
 EXPOSE 3000
 CMD ["node", "dist/index.js"]
