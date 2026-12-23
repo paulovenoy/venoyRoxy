@@ -1,6 +1,7 @@
 {
   "guildId": "1272677104470982666",
-  "publishRevision": "clean-v1",
+  "publishRevision": "clean-v2",
+  "replaceRevision": "clean-v1",
   "templates": [
     {
       "key": "termos",
@@ -11,12 +12,12 @@
         "description": "Consulte os termos da Venoy antes de fechar uma compra ou contratar um serviço.",
         "fields": [
           {
-            "name": "Entrega",
-            "value": "Produtos digitais são liberados após a confirmação do pagamento, conforme o pedido. Os prazos do Studio são combinados no briefing."
+            "name": "✦ Entrega",
+            "value": "Produtos digitais são liberados após a confirmação do pagamento, conforme o pedido.\n\nOs prazos do Studio são combinados no briefing."
           },
           {
-            "name": "Garantia e reembolso",
-            "value": "Se houver um defeito, abra um chamado em <#1523488537851199539> com o comprovante. Consulte os termos completos para as condições de garantia e reembolso."
+            "name": "✦ Garantia e reembolso",
+            "value": "Se houver um defeito, abra um chamado em <#1523488537851199539> com o comprovante.\n\nAs condições de garantia e reembolso estão nos termos completos."
           },
           {
             "name": "Conduta",
@@ -44,8 +45,8 @@
         "description": "Ao impulsionar o servidor, você recebe um cargo de booster, acesso ao chat e à call VIP e 10% de desconto em produtos digitais da loja.",
         "fields": [
           {
-            "name": "Outras vantagens",
-            "value": "Envio de imagens, emojis e figurinhas externos, além de participação em dobro nos sorteios de Nitro e chaves."
+            "name": "✦ Outras vantagens",
+            "value": "• Envio de imagens, emojis e figurinhas externos\n• Participação em dobro nos sorteios de Nitro e chaves"
           },
           {
             "name": "Como impulsionar",
@@ -66,11 +67,11 @@
       "channelName": "💚・bem-vindo",
       "embed": {
         "title": "Bem-vindo à Venoy",
-        "description": "A Venoy Store reúne produtos digitais. O Venoy Studio cria sites, identidades visuais e automações.",
+        "description": "**Venoy Store** · Produtos digitais.\n\n**Venoy Studio** · Sites, identidades visuais e automações.",
         "fields": [
           {
-            "name": "Por onde começar",
-            "value": "<#1325461704183779460> · Termos\n<#1523488524542939268> · Compras\n<#1523488537851199539> · Atendimento\n<#1523488514862350406> · Conversa"
+            "name": "✦ Por onde começar",
+            "value": "→ <#1325461704183779460> · Termos\n→ <#1523488524542939268> · Compras\n\n→ <#1523488537851199539> · Atendimento\n→ <#1523488514862350406> · Conversa"
           }
         ]
       },
@@ -95,7 +96,7 @@
       "channelName": "💚・compre-aqui",
       "embed": {
         "title": "Como comprar",
-        "description": "Escolha o produto na loja, finalize o pagamento e acompanhe a entrega no e-mail ou no painel do pedido.",
+        "description": "1. Escolha o produto na loja.\n2. Finalize o pagamento.\n3. Acompanhe a entrega no e-mail ou no painel do pedido.",
         "fields": [
           {
             "name": "Pagamento",
@@ -124,7 +125,7 @@
       "channelName": "📦・estoque",
       "embed": {
         "title": "Estoque e reposições",
-        "description": "Consulte a disponibilidade de Nitro, assinaturas, jogos e chaves digitais no catálogo. Acompanhe este canal para novidades e reposições."
+        "description": "Consulte no catálogo a disponibilidade de Nitro, assinaturas, jogos e chaves digitais.\n\n✦ Acompanhe este canal para novidades e reposições."
       },
       "buttons": [
         {
@@ -142,8 +143,8 @@
         "description": "Abra um chamado para dúvidas de compra, entrega, resgate ou orçamento do Studio.",
         "fields": [
           {
-            "name": "Horários",
-            "value": "Segunda a sábado, das 8h às 22h. Domingos e feriados: plantão de vendas."
+            "name": "✦ Horários",
+            "value": "**Segunda a sábado** · das 8h às 22h\n**Domingos e feriados** · plantão de vendas"
           }
         ]
       },
@@ -158,8 +159,8 @@
         "description": "Já comprou na loja ou contratou o Studio? Deixe sua avaliação neste canal.",
         "fields": [
           {
-            "name": "O que incluir",
-            "value": "Produto ou serviço, nota de 1 a 5 e um breve comentário sobre sua experiência."
+            "name": "✦ O que incluir",
+            "value": "• Produto ou serviço\n• Nota de 1 a 5\n• Um breve comentário sobre sua experiência"
           }
         ]
       },
@@ -179,8 +180,8 @@
         "description": "Criamos sites, lojas virtuais e landing pages para marcas e negócios.",
         "fields": [
           {
-            "name": "Serviços",
-            "value": "Desenvolvimento web, identidade visual, SEO, bots e automações sob medida."
+            "name": "✦ Serviços",
+            "value": "• Sites, lojas e páginas de divulgação\n• Identidade visual e SEO\n• Bots e automações sob medida"
           }
         ]
       },
@@ -204,8 +205,8 @@
         "description": "Buscamos comunidades e criadores interessados em divulgação recíproca.",
         "fields": [
           {
-            "name": "Requisitos",
-            "value": "Servidores com pelo menos 300 membros ativos ou criadores com pelo menos 1.000 seguidores ou inscritos e engajamento real."
+            "name": "✦ Requisitos",
+            "value": "**Servidores** · pelo menos 300 membros ativos.\n\n**Criadores** · pelo menos 1.000 seguidores ou inscritos, com engajamento real."
           },
           {
             "name": "O que a parceria oferece",
@@ -230,7 +231,7 @@
       "channelName": "🛒・n1tro-l1nk",
       "embed": {
         "title": "Discord Nitro",
-        "description": "Consulte os planos mensais e anuais disponíveis. Os benefícios e as instruções de resgate variam conforme o plano.",
+        "description": "Veja os planos mensais e anuais disponíveis.\n\nOs benefícios e o resgate variam conforme o plano.",
         "fields": [
           {
             "name": "Dúvidas",
@@ -251,7 +252,7 @@
       "channelName": "⭐・sp0tify",
       "embed": {
         "title": "Spotify Premium",
-        "description": "Ouça sem anúncios, pule faixas e baixe playlists para ouvir offline. Consulte os planos disponíveis na loja.",
+        "description": "Ouça sem anúncios, pule faixas e baixe playlists para ouvir offline.\n\nVeja os planos disponíveis na loja.",
         "fields": [
           {
             "name": "Suporte",

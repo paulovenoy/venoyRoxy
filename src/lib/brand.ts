@@ -10,3 +10,7 @@ export const venoyLogo = {
   path: fileURLToPath(new URL('../../public/venoy-logo.png', import.meta.url)),
   name: 'venoy-logo.png',
 };
+export const venoyWordmarkWhite = {
+  path: fileURLToPath(new URL('../../public/venoy-wordmark-white.png', import.meta.url)),
+  name: 'venoy-wordmark-white.png',
+};

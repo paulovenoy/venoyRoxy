@@ -1,11 +1,12 @@
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, MessageFlags, PermissionFlagsBits,
+  ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, ComponentType, DiscordAPIError, EmbedBuilder,
+  MessageFlags, PermissionFlagsBits, RESTJSONErrorCodes,
 } from 'discord.js';
-import type { Client, Guild, MessageCreateOptions } from 'discord.js';
+import type { Client, Guild, Message, MessageCreateOptions } from 'discord.js';
 import { z } from 'zod';
-import { roxyEmbedColor } from '../lib/brand.js';
+import { roxyEmbedColor, venoyWordmarkWhite } from '../lib/brand.js';
 import { logger } from '../lib/logger.js';
 import type { ConfigStore } from '../config/store.js';
 import type { HexColor } from '../types.js';
@@ -22,6 +23,7 @@ const button = z.union([
 const configuration = z.object({
   guildId: snowflake,
   publishRevision: z.string().regex(/^[a-z\d-]{1,24}$/).optional(),
+  replaceRevision: z.string().regex(/^[a-z\d-]{1,24}$/).optional(),
   defaultThumbnail: mediaUrl.optional(),
   templates: z.array(z.object({
     key: z.string().regex(/^[a-z\d-]{1,32}$/),
@@ -51,11 +53,11 @@ export async function readTemplates(): Promise<TemplateConfig> {
 
 export function templateMessage(
   template: ChannelTemplate, config: TemplateConfig, color: HexColor = roxyEmbedColor,
-): MessageCreateOptions {
+) {
   const { embed: data } = template;
   const embed = new EmbedBuilder().setColor(color).setTitle(data.title).setDescription(data.description);
   const thumbnail = data.thumbnail ?? config.defaultThumbnail;
-  if (thumbnail) embed.setThumbnail(thumbnail);
+  embed.setThumbnail(thumbnail ?? 'attachment://' + venoyWordmarkWhite.name);
   if (data.image) embed.setImage(data.image);
   if (data.footer) {
     const iconURL = data.footer.iconURL ?? thumbnail;
@@ -79,7 +81,8 @@ export function templateMessage(
   }
   return {
     embeds: [embed], components, allowedMentions: { parse: [] }, flags: MessageFlags.SuppressNotifications,
-  };
+    files: thumbnail ? [] : [{ attachment: venoyWordmarkWhite.path, name: venoyWordmarkWhite.name, description: 'Logotipo branco da Venoy' }],
+  } satisfies MessageCreateOptions;
 }
 
 export async function templateChannel(guild: Guild, channelId: string) {
@@ -88,14 +91,42 @@ export async function templateChannel(guild: Guild, channelId: string) {
     throw new Error('Canal de texto ou anúncios não encontrado neste servidor.');
   }
   const bot = guild.members.me ?? await guild.members.fetchMe();
-  if (!channel.permissionsFor(bot).has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks])) {
-    throw new Error('A Roxy precisa ver o canal, enviar mensagens e inserir links.');
+  if (!channel.permissionsFor(bot).has([
+    PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks, PermissionFlagsBits.AttachFiles,
+  ])) {
+    throw new Error('A Roxy precisa ver o canal, enviar mensagens, inserir links e anexar arquivos.');
   }
   return channel;
 }
 
 const receipt = z.record(z.string(), snowflake);
 let startupPublication: Promise<void> | undefined;
+
+function isOfficialTemplate(message: Message, botId: string, template: ChannelTemplate): boolean {
+  if (message.author.id !== botId || message.content || message.embeds.length !== 1 || message.embeds[0]?.title !== template.embed.title) return false;
+  const expected = [
+    ...(template.ticketTrigger ? ['ticket_open_panel_trigger'] : []),
+    ...(template.buttons ?? []).map((item) => 'url' in item ? item.url : item.customId),
+  ];
+  const found = message.components.flatMap((row) => row.type === ComponentType.ActionRow
+    ? row.components.flatMap((item) => item.type === ComponentType.Button ? [item.url ?? item.customId] : [])
+    : []);
+  return expected.length === found.length && expected.every((value, index) => found[index] === value);
+}
+
+async function previousTemplate(
+  channel: Awaited<ReturnType<typeof templateChannel>>, botId: string, template: ChannelTemplate, messageId?: string,
+) {
+  if (messageId) {
+    const message = await channel.messages.fetch(messageId).catch((error) => {
+      if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.UnknownMessage) return undefined;
+      throw error;
+    });
+    if (message && isOfficialTemplate(message, botId, template)) return message;
+  }
+  const recent = await channel.messages.fetch({ limit: 30 });
+  return recent.find((message) => isOfficialTemplate(message, botId, template));
+}
 
 async function publishRevision(client: Client<true>, store: ConfigStore) {
   const config = await readTemplates();
@@ -119,6 +150,7 @@ async function publishRevision(client: Client<true>, store: ConfigStore) {
   }
 
   let published = 0;
+  let edited = 0;
   let already = 0;
   let failed = 0;
   for (const [index, template] of config.templates.entries()) {
@@ -129,15 +161,29 @@ async function publishRevision(client: Client<true>, store: ConfigStore) {
     }
 
     let messageId: string;
+    let changedExisting = false;
     try {
       const channel = await templateChannel(guild, template.channelId);
-      const message = await channel.send({
-        ...templateMessage(template, config, settings.defaultEmbedColor),
-        nonce: `${revision.slice(0, 12)}-${channel.id.slice(-8)}-${index}`,
-        enforceNonce: true,
-      });
-      messageId = message.id;
-      logger.info(`Template ${template.key} publicado em ${message.url}.`);
+      const before = config.replaceRevision
+        ? await previousTemplate(channel, client.user.id, template, sent[`${config.replaceRevision}:${guild.id}:${template.channelId}:${template.key}`])
+        : undefined;
+      const payload = templateMessage(template, config, settings.defaultEmbedColor);
+      if (before) {
+        const message = await before.edit({
+          embeds: payload.embeds, components: payload.components, allowedMentions: payload.allowedMentions,
+          attachments: [...before.attachments.values()].filter((file) => file.name !== venoyWordmarkWhite.name).map(({ id }) => ({ id })),
+          files: payload.files,
+        });
+        messageId = message.id;
+        changedExisting = true;
+        logger.info(`Template ${template.key} atualizado em ${message.url}.`);
+      } else {
+        const message = await channel.send({
+          ...payload, nonce: `${revision.slice(0, 12)}-${channel.id.slice(-8)}-${index}`, enforceNonce: true,
+        });
+        messageId = message.id;
+        logger.info(`Template ${template.key} publicado em ${message.url}.`);
+      }
     } catch (error) {
       failed++;
       logger.warn(`Falha ao publicar template ${template.key} no canal ${template.channelId}.`, error);
@@ -148,9 +194,10 @@ async function publishRevision(client: Client<true>, store: ConfigStore) {
     const temporary = statePath + '.tmp';
     await writeFile(temporary, JSON.stringify(sent, null, 2) + '\n', 'utf8');
     await rename(temporary, statePath);
-    published++;
+    if (changedExisting) edited++;
+    else published++;
   }
-  logger.info(`Templates ${revision}: ${published} publicados, ${already} já publicados, ${failed} falhas de ${config.templates.length} canais.`);
+  logger.info(`Templates ${revision}: ${edited} atualizados, ${published} publicados, ${already} já processados, ${failed} falhas de ${config.templates.length} canais.`);
 }
 
 export function publishConfiguredRevision(client: Client<true>, store: ConfigStore): Promise<void> {
