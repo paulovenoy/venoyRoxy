@@ -6,4 +6,5 @@ BUILD=npm run build
 START=node dist/index.js --dashboard
 RAM=512
 VERSION=latest
+APT=ffmpeg
 AUTORESTART=true

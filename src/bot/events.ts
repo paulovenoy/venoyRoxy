@@ -32,8 +32,12 @@ import { logger } from '../lib/logger.js';
 import { commands } from './commands/index.js';
 import { handlePrivateInteraction, handlePrivateMessage } from './private-assistant.js';
 import { handleRobloxCard } from './roblox-card.js';
-import { handleHelpMenu } from './commands/help.js';
+import { handleCommandSearch, handleHelpMenu } from './commands/help.js';
 import { handleRanking } from './commands/top.js';
+import { handleMusicControl } from './commands/music.js';
+import { handleDuel } from './commands/play.js';
+import { music } from './music.js';
+import { voiceRooms } from './voice-rooms.js';
 import { buildTicketControlEmbed } from './commands/ticket.js';
 import type { CommandContext } from '../types.js';
 
@@ -146,6 +150,7 @@ export function registerEvents(
 
   // ⚡ 1. Client Ready & Conexão Automática de Voz
   client.once(Events.ClientReady, async (readyClient) => {
+    void voiceRooms.sync(readyClient).catch((error) => logger.error('Não foi possível restaurar as calls temporárias.', error));
     logger.info(`Bot conectado como ${readyClient.user.tag}.`, {
       guilds: readyClient.guilds.cache.size,
     });
@@ -170,6 +175,16 @@ export function registerEvents(
   });
 
   // 💬 2. Message Listener (Anti-Invite + Sistema de Leveling XP)
+  client.on(Events.VoiceStateUpdate, (previous, current) => {
+    music.voiceChanged(previous, current);
+    void voiceRooms.voiceChanged(previous, current).catch((error) => logger.warn('Não foi possível acompanhar a call temporária.', error));
+  });
+  client.on(Events.ChannelDelete, (channel) => {
+    if (channel.type === ChannelType.GuildVoice) {
+      void voiceRooms.forget(channel.id).catch((error) => logger.warn('Não foi possível atualizar as calls temporárias.', error));
+    }
+  });
+
   client.on(Events.MessageCreate, async (message) => {
     if (message.author.bot) return;
     if (!message.guild) {
@@ -245,7 +260,8 @@ export function registerEvents(
 
   // 🎯 3. Interaction Listener
   async function handleInteraction(interaction: Interaction): Promise<void> {
-    if (await handleRobloxCard(interaction) || await handleHelpMenu(interaction, store) || await handleRanking(interaction, ctx)) return;
+    if (await handleCommandSearch(interaction, store) || await handleRobloxCard(interaction) || await handleHelpMenu(interaction, store) || await handleRanking(interaction, ctx)
+      || await handleMusicControl(interaction, ctx) || await handleDuel(interaction, ctx)) return;
     if (await handlePrivateInteraction(interaction)) return;
     // ─── Modal Submission Handler ───
     if (interaction.isModalSubmit()) {

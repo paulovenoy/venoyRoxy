@@ -4,9 +4,10 @@ import {
 } from 'discord.js';
 import type { Interaction, Message } from 'discord.js';
 import { dashboardEnv } from '../env.js';
+import { roxyBlue } from '../lib/brand.js';
 import { robloxReply } from './roblox-card.js';
 
-const theme = '#9CDF05';
+const theme = roxyBlue;
 const privateActions = {
   menu: 'roxy:private:menu',
   support: 'roxy:private:support',
@@ -44,7 +45,7 @@ export function privateMenu() {
   const url = dashboardUrl();
   if (url) buttons.addComponents(new ButtonBuilder().setURL(url).setLabel('Painel web').setStyle(ButtonStyle.Link));
 
-  const embed = new EmbedBuilder().setColor(theme).setTitle('Oi, eu sou a Roxy 💚')
+  const embed = new EmbedBuilder().setColor(theme).setTitle('Oi, eu sou a Roxy 💙')
     .setDescription('Digite **roblox @usuário** para consultar um perfil, **suporte** para ajuda com tickets ou **menu** para voltar aqui.');
   return { embeds: [embed], components: [buttons], allowedMentions: { parse: [] as [] } };
 }
@@ -67,7 +68,9 @@ export async function handlePrivateMessage(message: Message): Promise<void> {
   } else if (/^(?:!?suporte|ticket|erro|bug)(?:\s|$)/i.test(text)) {
     await message.channel.send(supportInstructions());
   } else if (/^!?status(?:\s|$)/i.test(text)) {
-    await message.channel.send('Estou online 💚 Use **menu** para ver o que posso fazer.');
+    await message.channel.send('Estou online 💙 Use **menu** para ver o que posso fazer.');
+  } else if (/^!?(?:m[uú]sica|call)(?:\s|$)/i.test(text)) {
+    await message.channel.send('No servidor, crie sua sala com **/call criar**. Depois de entrar nela, use **/musica demo** ou **/musica tocar**.');
   } else {
     await message.channel.send(privateMenu());
   }

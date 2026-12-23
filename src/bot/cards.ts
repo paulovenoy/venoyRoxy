@@ -1,10 +1,10 @@
 import {
-  ContainerBuilder, MessageFlags, SectionBuilder, SeparatorBuilder,
+  ContainerBuilder, MediaGalleryBuilder, MessageFlags, SectionBuilder, SeparatorBuilder,
   TextDisplayBuilder, ThumbnailBuilder, escapeMarkdown, resolveColor,
 } from 'discord.js';
 import type { ColorResolvable } from 'discord.js';
 
-export const roxyGreen = '#9CDF05';
+export { roxyBlue } from '../lib/brand.js';
 export const numberPt = new Intl.NumberFormat('pt-BR');
 
 export function cardText(value: string, limit = 160): string {
@@ -12,8 +12,11 @@ export function cardText(value: string, limit = 160): string {
     .replaceAll('<', '‹').replaceAll('>', '›').replaceAll('@', '@\u200b');
 }
 
-export function roxyCard(color: ColorResolvable, title: string, subtitle: string, thumbnail?: string) {
+export function roxyCard(color: ColorResolvable, title: string, subtitle: string, thumbnail?: string, banner?: { url: string; alt: string }) {
   const container = new ContainerBuilder().setAccentColor(resolveColor(color));
+  if (banner) container.addMediaGalleryComponents(new MediaGalleryBuilder().addItems((item) =>
+    item.setURL(banner.url).setDescription(banner.alt),
+  ));
   const header = new TextDisplayBuilder().setContent(`## ${title}\n${subtitle}`);
   if (thumbnail) {
     container.addSectionComponents(new SectionBuilder().addTextDisplayComponents(header)

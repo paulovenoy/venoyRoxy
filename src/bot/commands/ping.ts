@@ -1,6 +1,6 @@
 import { MessageFlags, SlashCommandBuilder } from 'discord.js';
 import type { BotCommand } from '../../types.js';
-import { cardMessage, roxyCard, roxyGreen } from '../cards.js';
+import { cardMessage, roxyCard, roxyBlue } from '../cards.js';
 
 export const pingCommand: BotCommand = {
   key: 'ping',
@@ -10,7 +10,7 @@ export const pingCommand: BotCommand = {
     await interaction.deferReply(interaction.inGuild() ? { flags: MessageFlags.Ephemeral } : {});
     const latency = Date.now() - interaction.createdTimestamp;
     const ping = interaction.client.ws.ping;
-    const color = interaction.guildId ? store.get(interaction.guildId).defaultEmbedColor : roxyGreen;
+    const color = interaction.guildId ? store.get(interaction.guildId).defaultEmbedColor : roxyBlue;
     const card = roxyCard(color, 'Latência da Roxy', 'Medição deste comando')
       .addTextDisplayComponents((text) => text.setContent(`**Resposta** ${latency} ms · **Conexão Discord** ${ping >= 0 ? `${Math.round(ping)} ms` : 'indisponível'}`));
     await interaction.editReply(cardMessage(card));

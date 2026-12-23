@@ -9,7 +9,7 @@ import {
   RobloxDetailsError, robloxAvatar, robloxCollection, robloxGames, robloxGroups, robloxSummary,
 } from '../lib/roblox-details.js';
 import type { HexColor } from '../types.js';
-import { cardMessage, cardText, numberPt, roxyCard, roxyGreen } from './cards.js';
+import { cardMessage, cardText, numberPt, roxyCard, roxyBlue } from './cards.js';
 
 const tabs = [
   { id: 'perfil', label: 'Visão geral', emoji: '🧭' },
@@ -154,7 +154,7 @@ function nav(card: ReturnType<typeof roxyCard>, key: string, state: RobloxCard) 
   return cardMessage(card.addActionRowComponents(row));
 }
 
-export async function robloxReply(query: string, ownerId: string, color: HexColor = roxyGreen) {
+export async function robloxReply(query: string, ownerId: string, color: HexColor = roxyBlue) {
   const result = await lookupRobloxProfile(query);
   if (result.status !== 'found') {
     return { content: robloxLookupMessages[result.status], allowedMentions: { parse: [] as [] } };

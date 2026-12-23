@@ -54,6 +54,11 @@ export const commandKeys = [
   'painel',
   'suporte',
   'status',
+  'call',
+  'musica',
+  'dado',
+  'escolher',
+  'duelo',
 ] as const;
 
 export type CommandKey = (typeof commandKeys)[number];

@@ -42,6 +42,9 @@ import { descastigo } from './untimeout.js';
 import { userCommand } from './user.js';
 import { trabalhar } from './work.js';
 import { templateCommand } from './template.js';
+import { call } from './call.js';
+import { musica } from './music.js';
+import { dado, duelo, escolher } from './play.js';
 
 export const commands: BotCommand[] = [
   pingCommand,
@@ -88,6 +91,11 @@ export const commands: BotCommand[] = [
   roblox,
   status,
   suporte,
+  call,
+  musica,
+  dado,
+  duelo,
+  escolher,
 ];
 
 export function commandRegistration(guildOnly: boolean) {

@@ -3,7 +3,8 @@ import {
 } from 'discord.js';
 import type { ChatInputCommandInteraction, Interaction, StringSelectMenuInteraction } from 'discord.js';
 import { commands } from './index.js';
-import { cardMessage, cardText, roxyCard, roxyGreen } from '../cards.js';
+import { roxyBanner, venoyLogo } from '../../lib/brand.js';
+import { cardMessage, cardText, roxyCard, roxyBlue } from '../cards.js';
 import type { BotCommand, CommandContext, CommandKey } from '../../types.js';
 
 const sections = [
@@ -12,11 +13,27 @@ const sections = [
   { id: 'suporte', label: 'Suporte', emoji: '🎫', summary: 'Atendimento e gestão de tickets.', keys: ['suporte', 'ticket'] },
   { id: 'progresso', label: 'Níveis e economia', emoji: '📊', summary: 'Ranking, experiência e RoxyCoins.', keys: ['rank', 'top', 'daily', 'saldo', 'pay', 'trabalhar', 'roubar', 'coinflip', 'gerargift', 'resgatargift'] },
   { id: 'moderacao', label: 'Moderação', emoji: '🛡️', summary: 'Configuração, canais, cargos e membros.', keys: ['config', 'ban', 'kick', 'castigo', 'descastigo', 'trancar', 'destrancar', 'lentidao', 'limpar', 'gerarkey', 'resgatarkey'] },
-  { id: 'diversao', label: 'Diversão', emoji: '🎲', summary: 'Brincadeiras para conversar no servidor.', keys: ['ship', 'abracar', 'beijar', '8ball'] },
+  { id: 'voz', label: 'Voz e música', emoji: '🎧', summary: 'Salas temporárias, música e fila de áudio.', keys: ['call', 'musica'] },
+  { id: 'diversao', label: 'Diversão', emoji: '🎲', summary: 'Desafios, dados e brincadeiras para o grupo.', keys: ['ship', 'abracar', 'beijar', '8ball', 'dado', 'escolher', 'duelo'] },
 ] satisfies Array<{ id: string; label: string; emoji: string; summary: string; keys: CommandKey[] }>;
 
 type HelpInteraction = ChatInputCommandInteraction | StringSelectMenuInteraction;
 type CommandOptions = NonNullable<ReturnType<BotCommand['data']['toJSON']>['options']>;
+
+export async function handleCommandSearch(interaction: Interaction, store: CommandContext['store']) {
+  if (!interaction.isAutocomplete() || !['ajuda', 'config'].includes(interaction.commandName)) return false;
+  const focused = interaction.options.getFocused(true);
+  const settings = interaction.guildId ? store.get(interaction.guildId) : undefined;
+  const query = focused.value.trim().toLowerCase().replace(/^\//, '');
+  const matches = commands
+    .filter((command) => (interaction.inGuild() || command.inDirectMessages)
+      && (interaction.commandName === 'config' || (settings?.commands[command.key] ?? true))
+      && command.data.name.includes(query))
+    .sort((a, b) => Number(b.data.name.startsWith(query)) - Number(a.data.name.startsWith(query))
+      || a.data.name.localeCompare(b.data.name));
+  await interaction.respond(matches.slice(0, 25).map((command) => ({ name: '/' + command.data.name, value: command.data.name })));
+  return true;
+}
 
 function commandSyntax(options: CommandOptions, prefix: string): string[] {
   const nested = options.filter((option) =>
@@ -49,9 +66,11 @@ function buildHelp(interaction: HelpInteraction, store: CommandContext['store'],
   const section = activeSections.find((entry) => exact
     ? entry.entries.some((command) => command.name === exact.name)
     : entry.id === sectionId);
-  const avatar = interaction.client.user?.displayAvatarURL({ size: 128 });
-  const card = roxyCard(settings?.defaultEmbedColor ?? roxyGreen, exact ? `/${exact.name}` : section?.label ?? 'Central da Roxy',
-    exact ? exact.description : section?.summary ?? `${available.size} comandos disponíveis ${interaction.inGuild() ? 'neste servidor' : 'na sua DM'}.`, avatar);
+  const home = !exact && !section;
+  const banner = home ? { url: 'attachment://' + roxyBanner.name, alt: roxyBanner.alt } : undefined;
+  const card = roxyCard(roxyBlue, exact ? `/${exact.name}` : section?.label ?? 'Central da Roxy',
+    exact ? exact.description : section?.summary ?? `${available.size} comandos disponíveis ${interaction.inGuild() ? 'neste servidor' : 'na sua DM'}.`,
+    'attachment://' + venoyLogo.name, banner);
 
   if (exact) {
     const lines = commandSyntax(exact.options ?? [], `/${exact.name}`);
@@ -118,12 +137,16 @@ export const helpCommand: BotCommand = {
   data: new SlashCommandBuilder().setName('ajuda').setDescription('Navegue pelos comandos ou abra o guia de um comando.')
     .addStringOption((opt) => opt.setName('categoria').setDescription('Área da central de ajuda')
       .addChoices(...sections.map((section) => ({ name: section.label, value: section.id }))))
-    .addStringOption((opt) => opt.setName('comando').setDescription('Nome do comando, por exemplo roblox').setMaxLength(32)),
+    .addStringOption((opt) => opt.setName('comando').setDescription('Nome do comando, por exemplo roblox').setMaxLength(32).setAutocomplete(true)),
   async execute(interaction, { store }) {
     const name = interaction.options.getString('comando')?.trim().replace(/^\//, '').toLowerCase();
     const message = buildHelp(interaction, store, interaction.options.getString('categoria') ?? undefined, name);
     await interaction.reply({
       ...message,
+      files: [
+        { attachment: roxyBanner.path, name: roxyBanner.name, description: roxyBanner.alt },
+        { attachment: venoyLogo.path, name: venoyLogo.name, description: 'Logotipo da Venoy' },
+      ],
       flags: interaction.inGuild() ? [MessageFlags.IsComponentsV2, MessageFlags.Ephemeral] : MessageFlags.IsComponentsV2,
     });
   },
