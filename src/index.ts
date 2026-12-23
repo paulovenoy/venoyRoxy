@@ -13,6 +13,7 @@ import { LevelStore } from './config/level-store.js';
 import { VerificationStore } from './config/verification-store.js';
 import { dashboardEnv, env } from './env.js';
 import { logger } from './lib/logger.js';
+import { publishConfiguredRevision } from './bot/templates.js';
 
 const store = new ConfigStore(resolve('data/guild-config.json'));
 const productStore = new ProductStore(resolve('data/products.json'));
@@ -35,6 +36,9 @@ await Promise.all([
 ]);
 
 const client = createBotClient(store, productStore, ticketStore, keyStore, economyStore, giftStore, levelStore, verificationStore);
+client.once(Events.ClientReady, (readyClient) => {
+  void publishConfiguredRevision(readyClient, store).catch((error) => logger.error('Falha na publicação das mensagens pré-configuradas.', error));
+});
 if (env.REGISTER_COMMANDS_ON_START || process.argv.includes('--register-commands')) {
   client.once(Events.ClientReady, async (readyClient) => {
     try {
