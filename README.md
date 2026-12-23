@@ -1,6 +1,22 @@
-# Discord Bot + Dashboard
+<div align="center">
 
-Projeto completo em **TypeScript**, **discord.js 14.27**, **Express 5** e OAuth2 oficial do Discord. Inclui slash commands, configurações separadas por servidor, automações e envio de embeds pelo painel.
+# venoyRoxy
+
+Bot para Discord com painel por servidor e login via OAuth2.
+
+[Comandos](src/bot/commands) · [Configuração](.env.example) · [Docker](#docker)
+
+<img src="public/mascot.png" alt="Mascote da Roxy" width="155" />
+
+</div>
+
+## A primeira entrada no servidor
+
+Entre no painel com uma conta que possa gerenciar o servidor. Escolha o canal de boas-vindas e experimente uma mensagem como esta.
+
+> Oi, {user}! Com você, o {server} chegou a {count} membros.
+
+Configure o cargo de entrada e o canal de logs. Se você administra duas comunidades, repita a configuração na segunda para usar mensagens e cargos diferentes.
 
 ## Recursos
 
@@ -26,7 +42,7 @@ Projeto completo em **TypeScript**, **discord.js 14.27**, **Express 5** e OAuth2
 
 1. Abra o Discord Developer Portal e crie uma aplicação.
 2. Na seção **Bot**, crie o bot e copie o token.
-3. Ainda em **Bot**, ative o **Server Members Intent**. Ele é necessário para boas-vindas, saída de membros e cargo automático.
+3. Ainda em **Bot**, ative **Server Members Intent** e **Message Content Intent**. O [cliente](src/bot/client.ts) solicita ambos ao conectar.
 4. Em **OAuth2**, copie o `Client ID` e gere ou copie o `Client Secret`.
 5. Cadastre esta Redirect URI exatamente:
 
@@ -64,7 +80,7 @@ node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
 ## 3. Instalar e registrar os comandos
 
 ```bash
-npm install
+npm ci
 npm run deploy
 ```
 
@@ -141,4 +157,3 @@ src/
 - As sessões do dashboard ficam em memória; reiniciar o processo desconecta os usuários do painel. Em múltiplas instâncias, use um armazenamento compartilhado de sessões.
 - Use HTTPS e `NODE_ENV=production` para ativar o cookie `Secure`.
 - Nunca publique `.env`, token do bot ou client secret.
-- O conteúdo de uma mensagem apagada pode não estar disponível sem o privileged **Message Content Intent**. O projeto não solicita esse intent por padrão.
