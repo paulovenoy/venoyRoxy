@@ -118,6 +118,8 @@ npm start
 
 Para habilitar o painel local, configure as variáveis de OAuth2 e inicie com `npm start -- --dashboard`.
 
+`npm start` registra os comandos globais na conexão. Durante o desenvolvimento, use `npm run dev` e `npm run deploy` com `DEV_GUILD_ID` para testar o registro em um servidor específico.
+
 Acesse:
 
 ```text

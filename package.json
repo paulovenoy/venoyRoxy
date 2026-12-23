@@ -12,7 +12,7 @@
     "deploy": "tsx src/deploy-commands.ts",
     "build": "tsc",
     "prestart": "npm run build",
-    "start": "node dist/index.js",
+    "start": "node dist/index.js --register-commands",
     "typecheck": "tsc --noEmit",
     "audit": "tsx src/audit-server.ts",
     "post-templates": "tsx src/scripts/post-templates.ts",
