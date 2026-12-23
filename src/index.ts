@@ -1,3 +1,4 @@
+import type { Server } from 'node:http';
 import { resolve } from 'node:path';
 import { Events } from 'discord.js';
 import { commandRegistration } from './bot/commands/index.js';
@@ -10,8 +11,7 @@ import { EconomyStore } from './config/economy-store.js';
 import { GiftStore } from './config/gift-store.js';
 import { LevelStore } from './config/level-store.js';
 import { VerificationStore } from './config/verification-store.js';
-import { createDashboardServer } from './dashboard/server.js';
-import { env } from './env.js';
+import { dashboardEnv, env } from './env.js';
 import { logger } from './lib/logger.js';
 
 const store = new ConfigStore(resolve('data/guild-config.json'));
@@ -35,7 +35,7 @@ await Promise.all([
 ]);
 
 const client = createBotClient(store, productStore, ticketStore, keyStore, economyStore, giftStore, levelStore, verificationStore);
-if (env.REGISTER_COMMANDS_ON_START) {
+if (env.REGISTER_COMMANDS_ON_START || process.argv.includes('--register-commands')) {
   client.once(Events.ClientReady, async (readyClient) => {
     try {
       const body = commandRegistration(false);
@@ -48,14 +48,19 @@ if (env.REGISTER_COMMANDS_ON_START) {
 }
 await client.login(env.DISCORD_TOKEN);
 
-const app = createDashboardServer(client, store, productStore, ticketStore, keyStore, economyStore, levelStore, verificationStore);
-const server = app.listen(env.PORT, '0.0.0.0', () => {
-  logger.info(`Dashboard disponível em http://localhost:${env.PORT}.`);
-});
+let server: Server | undefined;
+if (dashboardEnv) {
+  const { createDashboardServer } = await import('./dashboard/server.js');
+  const app = createDashboardServer(client, store, productStore, ticketStore, keyStore, economyStore, levelStore, verificationStore);
+  const port = dashboardEnv.PORT;
+  server = app.listen(port, '0.0.0.0', () => logger.info(`Painel web escutando na porta ${port}.`));
+} else {
+  logger.info('Modo bot. Painel web desativado.');
+}
 
 async function shutdown(signal: string): Promise<void> {
   logger.info(`Encerrando aplicação após ${signal}.`);
-  server.close(() => logger.info('Servidor HTTP encerrado.'));
+  server?.close(() => logger.info('Servidor HTTP encerrado.'));
   client.destroy();
   process.exit(0);
 }

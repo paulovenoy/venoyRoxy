@@ -1,9 +1,8 @@
-.git/
+.git
 .env
 .env.local
-node_modules/
-dist/
-data/*.tmp
+node_modules
+dist
 data/guild-config.json
 data/economy.json
 data/gifts.json

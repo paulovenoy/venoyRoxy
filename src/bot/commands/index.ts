@@ -1,4 +1,5 @@
 import { InteractionContextType } from 'discord.js';
+import { dashboardEnv } from '../../env.js';
 import { painel, roblox, status, suporte } from './assistant.js';
 import type { BotCommand } from '../../types.js';
 import { abracar } from './hug.js';
@@ -83,7 +84,7 @@ export const commands: BotCommand[] = [
   abracar,
   beijar,
   templateCommand,
-  painel,
+  ...(dashboardEnv ? [painel] : []),
   roblox,
   status,
   suporte,

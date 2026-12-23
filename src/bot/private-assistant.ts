@@ -3,7 +3,7 @@ import {
   ModalBuilder, TextInputBuilder, TextInputStyle, escapeMarkdown,
 } from 'discord.js';
 import type { Interaction, Message } from 'discord.js';
-import { env } from '../env.js';
+import { dashboardEnv } from '../env.js';
 import { lookupRobloxProfile, robloxLookupMessages } from '../lib/roblox.js';
 
 const theme = '#9CDF05';
@@ -31,7 +31,8 @@ export function takePrivateCooldown(userId: string, cooldowns = lookupCooldowns)
 }
 
 export function dashboardUrl(path = '/dashboard'): string | undefined {
-  const url = new URL(path, env.DISCORD_REDIRECT_URI);
+  if (!dashboardEnv) return undefined;
+  const url = new URL(path, dashboardEnv.DISCORD_REDIRECT_URI);
   return url.protocol === 'https:' ? url.href : undefined;
 }
 

@@ -22,7 +22,7 @@ import type { KeyStore } from '../config/key-store.js';
 import type { EconomyStore } from '../config/economy-store.js';
 import type { LevelStore } from '../config/level-store.js';
 import type { VerificationStore } from '../config/verification-store.js';
-import { env } from '../env.js';
+import { dashboardEnv, env as botEnv } from '../env.js';
 import { logger } from '../lib/logger.js';
 import { lookupRobloxProfile } from '../lib/roblox.js';
 import { commandKeys, type DiscordOAuthGuild, type GuildSettings, type HexColor } from '../types.js';
@@ -53,6 +53,9 @@ import {
   verificationView,
   type DashboardGuildCard,
 } from './views.js';
+
+if (!dashboardEnv) throw new Error('Painel web desativado.');
+const env = { ...botEnv, ...dashboardEnv };
 
 const optionalHttpsUrl = z
   .string()

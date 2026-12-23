@@ -58,7 +58,7 @@ Em produção, cadastre a mesma rota no domínio HTTPS do painel.
 cp .env.example .env
 ```
 
-Preencha o arquivo `.env`:
+Para rodar somente o bot, preencha `DISCORD_TOKEN` no `.env`. Defina `DISCORD_CLIENT_ID` para registrar comandos manualmente. Para usar o painel web, preencha também as variáveis de OAuth2 e sessão:
 
 ```env
 DISCORD_TOKEN=token_do_bot
@@ -89,7 +89,7 @@ Com `DEV_GUILD_ID` preenchido, o registro é restrito ao servidor de testes. Use
 
 ## Painel na Discloud
 
-O arquivo `discloud.config` atual mantém o deploy de bot. Para publicar bot e painel no mesmo processo, use `discloud.site.config.example` como `discloud.config` no pacote de upload e substitua `SEU_SUBDOMINIO` pelo nome criado na Discloud. O modo site exige o plano Platinum ou superior e a porta 8080. [Guia de subdomínios da Discloud](https://docs.discloud.com/en/faq/general-questions/how-to-create-a-subdomain)
+O `discloud.config` inicia somente o bot e registra os comandos globais ao conectar. Para publicar o painel opcional no mesmo processo, use `discloud.site.config.example` como `discloud.config` no pacote de upload e substitua `SEU_SUBDOMINIO` pelo nome criado na Discloud. O modo site exige o plano Platinum ou superior e a porta 8080. [Guia de subdomínios da Discloud](https://docs.discloud.com/en/faq/general-questions/how-to-create-a-subdomain)
 
 1. Faça backup dos JSON de `data/` e confira as variáveis do aplicativo atual na Discloud antes de atualizar. Inclua o `package-lock.json` no deploy para fixar as versões verificadas das dependências.
 2. Crie o subdomínio e registre `https://SEU_SUBDOMINIO.discloud.app/auth/discord/callback` no Discord Developer Portal, em **OAuth2 → Redirects**.
@@ -115,6 +115,8 @@ Produção:
 ```bash
 npm start
 ```
+
+Para habilitar o painel local, configure as variáveis de OAuth2 e inicie com `npm start -- --dashboard`.
 
 Acesse:
 
