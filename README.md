@@ -4,7 +4,7 @@
 
 Bot para Discord com painel por servidor e login via OAuth2.
 
-[Comandos](src/bot/commands) · [Configuração](.env.example) · [Docker](#docker)
+[Guia de comandos](GUIA.md) · [Código dos comandos](src/bot/commands) · [Configuração](.env.example) · [Docker](#docker)
 
 <img src="public/mascot.png" alt="Mascote da Roxy" width="155" />
 
