@@ -1,0 +1,23 @@
+{
+  "options": [
+    {
+      "name": "usuario",
+      "description": "Membro que receberá",
+      "required": true,
+      "type": 6
+    },
+    {
+      "min_value": 1,
+      "type": 4,
+      "name": "quantidade",
+      "description": "Quantidade de RoxyCoins",
+      "required": true
+    }
+  ],
+  "name": "pay",
+  "description": "Transfere RoxyCoins para outro membro",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
