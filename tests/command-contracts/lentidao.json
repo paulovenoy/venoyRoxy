@@ -1,0 +1,29 @@
+{
+  "options": [
+    {
+      "max_value": 21600,
+      "min_value": 0,
+      "type": 4,
+      "name": "segundos",
+      "description": "Tempo em segundos (0 para desativar, máx 21600 = 6h)",
+      "required": true
+    },
+    {
+      "channel_types": [
+        0,
+        5
+      ],
+      "name": "canal",
+      "description": "Canal a ser alterado",
+      "required": false,
+      "type": 7
+    }
+  ],
+  "name": "lentidao",
+  "description": "Altera a lentidão (modo lento) de um canal em segundos",
+  "default_member_permissions": "16",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
