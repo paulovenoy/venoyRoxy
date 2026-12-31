@@ -1,0 +1,21 @@
+{
+  "options": [
+    {
+      "channel_types": [
+        0,
+        5
+      ],
+      "name": "canal",
+      "description": "Canal a ser destrancado",
+      "required": false,
+      "type": 7
+    }
+  ],
+  "name": "destrancar",
+  "description": "Destranca um canal permitindo envio de mensagens pelos membros",
+  "default_member_permissions": "16",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
