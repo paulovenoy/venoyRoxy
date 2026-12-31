@@ -1,0 +1,32 @@
+{
+  "options": [
+    {
+      "name": "usuario",
+      "description": "Membro a ser silenciado",
+      "required": true,
+      "type": 6
+    },
+    {
+      "max_value": 40320,
+      "min_value": 1,
+      "type": 4,
+      "name": "minutos",
+      "description": "Duração do castigo em minutos",
+      "required": true
+    },
+    {
+      "type": 3,
+      "name": "motivo",
+      "description": "Motivo do castigo",
+      "required": false,
+      "max_length": 400
+    }
+  ],
+  "name": "castigo",
+  "description": "Coloca um membro em castigo (silencia temporariamente)",
+  "default_member_permissions": "1099511627776",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
