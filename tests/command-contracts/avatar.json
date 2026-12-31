@@ -1,0 +1,17 @@
+{
+  "options": [
+    {
+      "name": "usuario",
+      "description": "Usuário a consultar. Padrão: você.",
+      "required": false,
+      "type": 6
+    }
+  ],
+  "name": "avatar",
+  "description": "Mostra o avatar em alta resolução.",
+  "type": 1,
+  "contexts": [
+    0,
+    1
+  ]
+}
