@@ -1,0 +1,28 @@
+{
+  "options": [
+    {
+      "type": 3,
+      "name": "mensagem",
+      "description": "Conteúdo da mensagem",
+      "required": true,
+      "max_length": 2000
+    },
+    {
+      "channel_types": [
+        0,
+        5
+      ],
+      "name": "canal",
+      "description": "Canal onde a mensagem será enviada",
+      "required": false,
+      "type": 7
+    }
+  ],
+  "name": "falar",
+  "description": "Faz o bot enviar uma mensagem em um canal",
+  "default_member_permissions": "8192",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
