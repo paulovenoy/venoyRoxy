@@ -1,0 +1,58 @@
+{
+  "options": [
+    {
+      "type": 1,
+      "name": "criar",
+      "description": "Cria uma sala de voz no servidor.",
+      "options": [
+        {
+          "type": 3,
+          "name": "nome",
+          "description": "Nome da sala de voz",
+          "required": true,
+          "max_length": 80,
+          "min_length": 2
+        },
+        {
+          "name": "privada",
+          "description": "Restringe a entrada a pessoas convidadas",
+          "required": false,
+          "type": 5
+        },
+        {
+          "max_value": 25,
+          "min_value": 2,
+          "type": 4,
+          "name": "limite",
+          "description": "Número de lugares na sala",
+          "required": false
+        }
+      ]
+    },
+    {
+      "type": 1,
+      "name": "convidar",
+      "description": "Libera o acesso à sua sala privada para um membro.",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "Membro que vai entrar na sala",
+          "required": true,
+          "type": 6
+        }
+      ]
+    },
+    {
+      "type": 1,
+      "name": "fechar",
+      "description": "Encerra sua sala temporária.",
+      "options": []
+    }
+  ],
+  "name": "call",
+  "description": "Crie e gerencie uma sala de voz temporária para seu grupo.",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
