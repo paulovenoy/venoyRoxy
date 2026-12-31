@@ -1,3 +1,4 @@
+import { retryMessage } from '../retry-message.js';
 import { SlashCommandBuilder, EmbedBuilder, InteractionContextType, MessageFlags } from 'discord.js';
 import type { BotCommand } from '../../types.js';
 
@@ -18,7 +19,7 @@ export const trabalhar: BotCommand = {
     const cooldown = 60 * 60 * 1000; // 1 hour
 
     if (now - lastWork < cooldown) {
-      await interaction.editReply({ content: `💙 Segura aí, você pode tentar de novo <t:${Math.ceil((lastWork + cooldown) / 1000)}:R>. 🔹` });
+      await interaction.editReply({ content: retryMessage(lastWork + cooldown) });
       return;
     }
 

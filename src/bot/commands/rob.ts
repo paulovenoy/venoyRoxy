@@ -1,3 +1,4 @@
+import { retryMessage } from '../retry-message.js';
 import { roxyEmbedColor } from '../../lib/brand.js';
 import { SlashCommandBuilder, EmbedBuilder, InteractionContextType, MessageFlags } from 'discord.js';
 import type { BotCommand } from '../../types.js';
@@ -32,10 +33,8 @@ export const roubar: BotCommand = {
     const cooldown = 2 * 60 * 60 * 1000; // 2 hours
 
     if (now - lastRob < cooldown) {
-      const nextAttempt = Math.ceil((lastRob + cooldown) / 1000);
-
       await interaction.editReply({
-        content: `💙 Segura aí, você pode tentar de novo <t:${nextAttempt}:R>. 🔹`,
+        content: retryMessage(lastRob + cooldown),
       });
       return;
     }
