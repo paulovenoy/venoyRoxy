@@ -1,0 +1,16 @@
+{
+  "options": [
+    {
+      "type": 3,
+      "name": "codigo",
+      "description": "Código do gift",
+      "required": true
+    }
+  ],
+  "name": "resgatargift",
+  "description": "Resgata um código de presente para receber RoxyCoins",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
