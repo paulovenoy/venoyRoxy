@@ -1,0 +1,9 @@
+{
+  "options": [],
+  "name": "servidor",
+  "description": "Mostra membros, canais e informações deste servidor.",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
