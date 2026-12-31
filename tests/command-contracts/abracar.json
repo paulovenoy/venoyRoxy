@@ -1,0 +1,16 @@
+{
+  "options": [
+    {
+      "name": "usuario",
+      "description": "Pessoa que você quer abraçar",
+      "required": true,
+      "type": 6
+    }
+  ],
+  "name": "abracar",
+  "description": "Dê um abraço carinhoso em alguém no servidor",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
