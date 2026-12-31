@@ -1,0 +1,54 @@
+{
+  "options": [
+    {
+      "channel_types": [
+        0,
+        5
+      ],
+      "name": "canal",
+      "description": "Canal onde o embed será enviado.",
+      "required": true,
+      "type": 7
+    },
+    {
+      "type": 3,
+      "name": "titulo",
+      "description": "Título do embed.",
+      "required": true,
+      "max_length": 256
+    },
+    {
+      "type": 3,
+      "name": "descricao",
+      "description": "Conteúdo principal do embed.",
+      "required": true,
+      "max_length": 4000
+    },
+    {
+      "type": 3,
+      "name": "cor",
+      "description": "Cor hexadecimal, por exemplo: #5865F2.",
+      "required": false
+    },
+    {
+      "type": 3,
+      "name": "rodape",
+      "description": "Texto do rodapé.",
+      "required": false,
+      "max_length": 2048
+    },
+    {
+      "type": 3,
+      "name": "imagem",
+      "description": "URL HTTPS de uma imagem.",
+      "required": false
+    }
+  ],
+  "name": "embed",
+  "description": "Envia uma mensagem embed personalizada.",
+  "default_member_permissions": "8192",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
