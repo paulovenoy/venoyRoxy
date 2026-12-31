@@ -32,12 +32,10 @@ export const roubar: BotCommand = {
     const cooldown = 2 * 60 * 60 * 1000; // 2 hours
 
     if (now - lastRob < cooldown) {
-      const remainingMs = cooldown - (now - lastRob);
-      const hours = Math.floor(remainingMs / (1000 * 60 * 60));
-      const minutes = Math.floor((remainingMs % (1000 * 60 * 60)) / (1000 * 60));
+      const nextAttempt = Math.ceil((lastRob + cooldown) / 1000);
 
       await interaction.editReply({
-        content: `⏳ A polícia está atrás de você! Aguarde **${hours}h ${minutes}m** para tentar outro assalto.`,
+        content: `💙 Segura aí, você pode tentar de novo <t:${nextAttempt}:R>. 🔹`,
       });
       return;
     }
