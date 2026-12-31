@@ -1,0 +1,16 @@
+{
+  "options": [
+    {
+      "name": "usuario",
+      "description": "Membro a consultar. Padrão: você.",
+      "required": false,
+      "type": 6
+    }
+  ],
+  "name": "usuario",
+  "description": "Mostra o perfil Discord, cargos e datas de um membro.",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
