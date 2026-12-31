@@ -1,0 +1,35 @@
+{
+  "options": [
+    {
+      "type": 3,
+      "name": "premio",
+      "description": "O prêmio do sorteio",
+      "required": true,
+      "max_length": 200
+    },
+    {
+      "max_value": 1440,
+      "min_value": 1,
+      "type": 4,
+      "name": "duracao",
+      "description": "Duração em minutos",
+      "required": true
+    },
+    {
+      "channel_types": [
+        0
+      ],
+      "name": "canal",
+      "description": "Canal onde o sorteio será enviado",
+      "required": false,
+      "type": 7
+    }
+  ],
+  "name": "sorteio",
+  "description": "Cria um sorteio no servidor",
+  "default_member_permissions": "8192",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
