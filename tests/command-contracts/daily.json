@@ -1,0 +1,9 @@
+{
+  "options": [],
+  "name": "daily",
+  "description": "Resgata suas RoxyCoins diárias",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
