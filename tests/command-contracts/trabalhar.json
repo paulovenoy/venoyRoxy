@@ -1,0 +1,9 @@
+{
+  "options": [],
+  "name": "trabalhar",
+  "description": "Trabalha no servidor para receber RoxyCoins",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
