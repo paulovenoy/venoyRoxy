@@ -1,0 +1,22 @@
+{
+  "options": [
+    {
+      "name": "primeiro",
+      "description": "Primeira pessoa",
+      "required": true,
+      "type": 6
+    },
+    {
+      "name": "segundo",
+      "description": "Segunda pessoa (deixe em branco para você)",
+      "required": false,
+      "type": 6
+    }
+  ],
+  "name": "ship",
+  "description": "Calcula a compatibilidade de amor/ship entre duas pessoas",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
