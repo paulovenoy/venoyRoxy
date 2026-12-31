@@ -1,0 +1,32 @@
+{
+  "options": [
+    {
+      "name": "usuario",
+      "description": "Membro a ser banido",
+      "required": true,
+      "type": 6
+    },
+    {
+      "type": 3,
+      "name": "motivo",
+      "description": "Motivo do banimento",
+      "required": false,
+      "max_length": 400
+    },
+    {
+      "max_value": 7,
+      "min_value": 0,
+      "type": 4,
+      "name": "deletar_dias",
+      "description": "Dias de mensagens a serem apagadas (0 a 7)",
+      "required": false
+    }
+  ],
+  "name": "ban",
+  "description": "Banir um membro do servidor",
+  "default_member_permissions": "4",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
