@@ -1,0 +1,10 @@
+{
+  "options": [],
+  "name": "status",
+  "description": "Mostra a conexão e há quanto tempo a Roxy está online.",
+  "type": 1,
+  "contexts": [
+    0,
+    1
+  ]
+}
