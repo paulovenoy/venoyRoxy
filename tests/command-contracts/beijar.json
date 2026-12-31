@@ -1,0 +1,16 @@
+{
+  "options": [
+    {
+      "name": "usuario",
+      "description": "Pessoa que você quer beijar",
+      "required": true,
+      "type": 6
+    }
+  ],
+  "name": "beijar",
+  "description": "Dê um beijo apaixonado em alguém no servidor",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
