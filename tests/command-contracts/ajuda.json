@@ -1,0 +1,55 @@
+{
+  "options": [
+    {
+      "type": 3,
+      "choices": [
+        {
+          "name": "Utilidades",
+          "value": "utilidades"
+        },
+        {
+          "name": "Comunidade",
+          "value": "comunidade"
+        },
+        {
+          "name": "Suporte",
+          "value": "suporte"
+        },
+        {
+          "name": "Níveis e economia",
+          "value": "progresso"
+        },
+        {
+          "name": "Moderação",
+          "value": "moderacao"
+        },
+        {
+          "name": "Salas de voz",
+          "value": "voz"
+        },
+        {
+          "name": "Diversão",
+          "value": "diversao"
+        }
+      ],
+      "name": "categoria",
+      "description": "Área da central de ajuda",
+      "required": false
+    },
+    {
+      "autocomplete": true,
+      "type": 3,
+      "name": "comando",
+      "description": "Nome do comando, por exemplo roblox",
+      "required": false,
+      "max_length": 32
+    }
+  ],
+  "name": "ajuda",
+  "description": "Navegue pelos comandos ou abra o guia de um comando.",
+  "type": 1,
+  "contexts": [
+    0,
+    1
+  ]
+}
