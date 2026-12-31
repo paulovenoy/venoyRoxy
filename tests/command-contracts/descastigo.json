@@ -1,0 +1,17 @@
+{
+  "options": [
+    {
+      "name": "usuario",
+      "description": "Membro a ter o castigo removido",
+      "required": true,
+      "type": 6
+    }
+  ],
+  "name": "descastigo",
+  "description": "Remove o castigo de um membro do servidor",
+  "default_member_permissions": "1099511627776",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
