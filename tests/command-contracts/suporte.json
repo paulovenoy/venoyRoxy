@@ -1,0 +1,10 @@
+{
+  "options": [],
+  "name": "suporte",
+  "description": "Mostra como abrir e acompanhar um ticket de suporte.",
+  "type": 1,
+  "contexts": [
+    0,
+    1
+  ]
+}
