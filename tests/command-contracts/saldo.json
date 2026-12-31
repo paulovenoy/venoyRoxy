@@ -1,0 +1,16 @@
+{
+  "options": [
+    {
+      "name": "usuario",
+      "description": "Membro a consultar. Padrão: você.",
+      "required": false,
+      "type": 6
+    }
+  ],
+  "name": "saldo",
+  "description": "Consulta o saldo de RoxyCoins de um membro.",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
