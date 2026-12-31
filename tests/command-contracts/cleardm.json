@@ -1,0 +1,10 @@
+{
+  "options": [],
+  "name": "cleardm",
+  "description": "Apaga as mensagens enviadas pelo bot no seu privado (DM)",
+  "type": 1,
+  "contexts": [
+    0,
+    1
+  ]
+}
