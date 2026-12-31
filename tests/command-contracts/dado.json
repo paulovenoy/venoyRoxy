@@ -1,0 +1,27 @@
+{
+  "options": [
+    {
+      "max_value": 100,
+      "min_value": 2,
+      "type": 4,
+      "name": "lados",
+      "description": "Lados de cada dado. Padrão: 6",
+      "required": false
+    },
+    {
+      "max_value": 10,
+      "min_value": 1,
+      "type": 4,
+      "name": "quantidade",
+      "description": "Quantidade de dados. Padrão: 1",
+      "required": false
+    }
+  ],
+  "name": "dado",
+  "description": "Rola dados para jogos, sorteios e decisões.",
+  "type": 1,
+  "contexts": [
+    0,
+    1
+  ]
+}
