@@ -1,0 +1,24 @@
+{
+  "options": [
+    {
+      "name": "usuario",
+      "description": "Membro a ser expulso",
+      "required": true,
+      "type": 6
+    },
+    {
+      "type": 3,
+      "name": "motivo",
+      "description": "Motivo da expulsão",
+      "required": false,
+      "max_length": 400
+    }
+  ],
+  "name": "kick",
+  "description": "Expulsar um membro do servidor",
+  "default_member_permissions": "2",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
