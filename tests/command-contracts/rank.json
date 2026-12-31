@@ -1,0 +1,16 @@
+{
+  "options": [
+    {
+      "name": "usuario",
+      "description": "Membro a consultar. Padrão: você.",
+      "required": false,
+      "type": 6
+    }
+  ],
+  "name": "rank",
+  "description": "Mostra o nível, o progresso de XP e a posição de um membro.",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
