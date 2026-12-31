@@ -1,0 +1,16 @@
+{
+  "options": [
+    {
+      "name": "usuario",
+      "description": "Pessoa que você quer desafiar",
+      "required": true,
+      "type": 6
+    }
+  ],
+  "name": "duelo",
+  "description": "Desafie um membro no pedra, papel ou tesoura.",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
