@@ -1,0 +1,16 @@
+{
+  "options": [
+    {
+      "type": 3,
+      "name": "pergunta",
+      "description": "A pergunta que você deseja fazer.",
+      "required": true
+    }
+  ],
+  "name": "8ball",
+  "description": "Faça uma pergunta e a bola 8 mágica responderá.",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
