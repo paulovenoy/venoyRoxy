@@ -7,3 +7,7 @@ Use `/ticket abrir motivo:Preciso de ajuda` para iniciar o atendimento. Dentro d
 ## Enviar sugestões para votação
 
 Configure o canal de sugestões do servidor. Depois, qualquer membro pode usar `/sugestao texto:Que tal uma noite de jogos?`. O texto aceita até 2.000 caracteres e a Roxy adiciona reações de aprovação e reprovação à publicação.
+
+## Criar uma enquete de duas opções
+
+Com a permissão **Gerenciar mensagens**, use `/enquete pergunta:Vamos jogar hoje?` para abrir uma votação com botões de sim e não. Preencha `opcao1` e `opcao2` se quiser comparar alternativas como sábado e domingo.
