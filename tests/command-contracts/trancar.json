@@ -1,0 +1,28 @@
+{
+  "options": [
+    {
+      "channel_types": [
+        0,
+        5
+      ],
+      "name": "canal",
+      "description": "Canal a ser trancado",
+      "required": false,
+      "type": 7
+    },
+    {
+      "type": 3,
+      "name": "motivo",
+      "description": "Motivo do trancamento",
+      "required": false,
+      "max_length": 500
+    }
+  ],
+  "name": "trancar",
+  "description": "Tranca um canal impedindo envio de mensagens pelos membros",
+  "default_member_permissions": "16",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
