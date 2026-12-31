@@ -2,6 +2,10 @@
 
 # venoyRoxy
 
+**Um bot Discord com painel de administração e gestão por comunidade.**
+
+![Node.js](https://img.shields.io/badge/Node.js-4169E1?style=flat-square) ![TypeScript](https://img.shields.io/badge/TypeScript-111827?style=flat-square) ![Discord.js](https://img.shields.io/badge/Discord.js-4169E1?style=flat-square) ![Express](https://img.shields.io/badge/Express-111827?style=flat-square)
+
 Bot para Discord com painel por servidor e login via OAuth2.
 
 [Guia de comandos](GUIA.md) · [Código dos comandos](src/bot/commands) · [Configuração](.env.example) · [Docker](#docker)
@@ -9,6 +13,20 @@ Bot para Discord com painel por servidor e login via OAuth2.
 <img src="public/mascot.png" alt="Mascote da Roxy" width="155" />
 
 </div>
+
+---
+
+## Visão geral
+
+A Roxy combina comandos, boas-vindas, cargos, níveis, suporte e configurações por servidor em uma experiência com dashboard e login via Discord.
+
+| Recurso | Experiência |
+| :--- | :--- |
+| **Comunidade** | Mensagens de boas-vindas, cargos e níveis. |
+| **Administração** | Painel OAuth2 e configuração individual por comunidade. |
+| **Interação** | Comandos de ajuda, jogos e utilidades. |
+
+> Configure somente permissões necessárias ao bot e não compartilhe tokens, secrets ou arquivos de ambiente.
 
 ## A primeira entrada no servidor
 
@@ -188,3 +206,13 @@ src/
 - As sessões do dashboard ficam em memória; reiniciar o processo desconecta os usuários do painel. Em múltiplas instâncias, use um armazenamento compartilhado de sessões.
 - Use HTTPS e `NODE_ENV=production` para ativar o cookie `Secure`.
 - Nunca publique `.env`, token do bot ou client secret.
+
+---
+
+<div align="center">
+
+**VENOY STUDIO · PAULO VENOY**
+
+[Perfil](https://github.com/paulovenoy) · [Venoy Studio](https://venoystudio.online/) · [Instagram](https://instagram.com/paulovenoy)
+
+</div>
