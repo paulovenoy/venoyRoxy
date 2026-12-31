@@ -11,3 +11,7 @@ Configure o canal de sugestões do servidor. Depois, qualquer membro pode usar `
 ## Criar uma enquete de duas opções
 
 Com a permissão **Gerenciar mensagens**, use `/enquete pergunta:Vamos jogar hoje?` para abrir uma votação com botões de sim e não. Preencha `opcao1` e `opcao2` se quiser comparar alternativas como sábado e domingo.
+
+## Organizar um sorteio
+
+Use `/sorteio premio:Cargo especial duracao:60` para abrir inscrições por uma hora. Os membros participam reagindo com 🎉. A duração aceita de 1 a 1.440 minutos. Mantenha a instância da Roxy ligada até o encerramento, pois o temporizador roda no processo do bot.
