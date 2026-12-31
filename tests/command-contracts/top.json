@@ -1,0 +1,17 @@
+{
+  "options": [
+    {
+      "min_value": 1,
+      "type": 4,
+      "name": "pagina",
+      "description": "Página inicial do ranking",
+      "required": false
+    }
+  ],
+  "name": "top",
+  "description": "Veja quem tem mais XP e navegue pelo ranking do servidor.",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
