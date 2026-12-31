@@ -18,7 +18,7 @@ export const trabalhar: BotCommand = {
     const cooldown = 60 * 60 * 1000; // 1 hour
 
     if (now - lastWork < cooldown) {
-      await interaction.editReply({ content: `⏳ O próximo trabalho libera <t:${Math.ceil((lastWork + cooldown) / 1000)}:R>.` });
+      await interaction.editReply({ content: `💙 Segura aí, você pode tentar de novo <t:${Math.ceil((lastWork + cooldown) / 1000)}:R>. 🔹` });
       return;
     }
 
