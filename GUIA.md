@@ -3,3 +3,7 @@
 ## Abrir e encerrar um ticket
 
 Use `/ticket abrir motivo:Preciso de ajuda` para iniciar o atendimento. Dentro do ticket, `/ticket call` cria uma sala de voz privada. Ao usar `/ticket fechar`, a Roxy exclui os canais associados ao atendimento.
+
+## Enviar sugestões para votação
+
+Configure o canal de sugestões do servidor. Depois, qualquer membro pode usar `/sugestao texto:Que tal uma noite de jogos?`. O texto aceita até 2.000 caracteres e a Roxy adiciona reações de aprovação e reprovação à publicação.
