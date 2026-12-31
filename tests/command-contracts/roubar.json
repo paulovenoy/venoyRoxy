@@ -1,0 +1,16 @@
+{
+  "options": [
+    {
+      "name": "usuario",
+      "description": "Vítima do assalto",
+      "required": true,
+      "type": 6
+    }
+  ],
+  "name": "roubar",
+  "description": "Tenta roubar RoxyCoins de outro membro",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
