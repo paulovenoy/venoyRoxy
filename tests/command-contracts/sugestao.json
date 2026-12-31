@@ -1,0 +1,17 @@
+{
+  "options": [
+    {
+      "type": 3,
+      "name": "texto",
+      "description": "Sua sugestão ou ideia",
+      "required": true,
+      "max_length": 2000
+    }
+  ],
+  "name": "sugestao",
+  "description": "Envia uma sugestão para a comunidade",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
