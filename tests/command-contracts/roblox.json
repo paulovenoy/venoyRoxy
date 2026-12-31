@@ -1,0 +1,18 @@
+{
+  "options": [
+    {
+      "type": 3,
+      "name": "perfil",
+      "description": "@username, ID numérico ou link do perfil",
+      "required": true,
+      "max_length": 180
+    }
+  ],
+  "name": "roblox",
+  "description": "Consulta o perfil público de um usuário do Roblox.",
+  "type": 1,
+  "contexts": [
+    0,
+    1
+  ]
+}
