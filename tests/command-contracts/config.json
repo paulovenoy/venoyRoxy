@@ -1,0 +1,164 @@
+{
+  "options": [
+    {
+      "type": 1,
+      "name": "painel",
+      "description": "Exibe o painel completo de configurações do servidor",
+      "options": []
+    },
+    {
+      "type": 1,
+      "name": "boas-vindas",
+      "description": "Configura o módulo de boas-vindas",
+      "options": [
+        {
+          "name": "ativar",
+          "description": "Ativar mensagem de boas-vindas",
+          "required": false,
+          "type": 5
+        },
+        {
+          "name": "canal",
+          "description": "Canal de boas-vindas",
+          "required": false,
+          "type": 7
+        },
+        {
+          "type": 3,
+          "name": "mensagem",
+          "description": "Mensagem ({user}, {server}, {count})",
+          "required": false
+        }
+      ]
+    },
+    {
+      "type": 1,
+      "name": "logs",
+      "description": "Configura o canal de logs do servidor",
+      "options": [
+        {
+          "name": "ativar",
+          "description": "Ativar canal de logs",
+          "required": false,
+          "type": 5
+        },
+        {
+          "name": "canal",
+          "description": "Canal de logs",
+          "required": false,
+          "type": 7
+        }
+      ]
+    },
+    {
+      "type": 1,
+      "name": "anti-invite",
+      "description": "Ativa ou desativa o Anti-Invite",
+      "options": [
+        {
+          "name": "ativar",
+          "description": "Ativar Anti-Invite",
+          "required": true,
+          "type": 5
+        }
+      ]
+    },
+    {
+      "type": 1,
+      "name": "cargo-auto",
+      "description": "Define o cargo automático de novos membros",
+      "options": [
+        {
+          "name": "cargo",
+          "description": "Cargo atribuído na entrada",
+          "required": false,
+          "type": 8
+        }
+      ]
+    },
+    {
+      "type": 1,
+      "name": "pix",
+      "description": "Define a chave PIX do servidor",
+      "options": [
+        {
+          "type": 3,
+          "name": "chave",
+          "description": "Chave PIX",
+          "required": true
+        }
+      ]
+    },
+    {
+      "type": 1,
+      "name": "cor",
+      "description": "Define a cor padrão dos cartões (ex: #242429)",
+      "options": [
+        {
+          "type": 3,
+          "name": "hex",
+          "description": "Código hexadecimal (ex: #242429)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "type": 1,
+      "name": "ticket",
+      "description": "Configura o sistema de tickets",
+      "options": [
+        {
+          "name": "ativar",
+          "description": "Ativar sistema de tickets",
+          "required": false,
+          "type": 5
+        },
+        {
+          "name": "cargo_suporte",
+          "description": "Cargo da equipe de suporte",
+          "required": false,
+          "type": 8
+        },
+        {
+          "name": "canal_logs",
+          "description": "Canal de logs dos tickets",
+          "required": false,
+          "type": 7
+        },
+        {
+          "type": 3,
+          "name": "categoria_id",
+          "description": "ID da categoria dos tickets",
+          "required": false
+        }
+      ]
+    },
+    {
+      "type": 1,
+      "name": "comando",
+      "description": "Ativa ou desativa um comando no servidor",
+      "options": [
+        {
+          "autocomplete": true,
+          "type": 3,
+          "name": "nome",
+          "description": "Nome do comando",
+          "required": true
+        },
+        {
+          "name": "ativar",
+          "description": "Ativar comando",
+          "required": true,
+          "type": 5
+        }
+      ]
+    }
+  ],
+  "name": "config",
+  "description": "Painel e comandos de configuração do servidor",
+  "default_member_permissions": "32",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
