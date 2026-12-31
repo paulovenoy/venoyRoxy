@@ -1,0 +1,18 @@
+{
+  "options": [
+    {
+      "type": 3,
+      "name": "opcoes",
+      "description": "Separe de 2 a 12 opções com vírgulas",
+      "required": true,
+      "max_length": 400
+    }
+  ],
+  "name": "escolher",
+  "description": "Sorteia uma opção da sua lista.",
+  "type": 1,
+  "contexts": [
+    0,
+    1
+  ]
+}
