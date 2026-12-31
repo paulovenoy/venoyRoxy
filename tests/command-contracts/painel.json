@@ -1,0 +1,10 @@
+{
+  "options": [],
+  "name": "painel",
+  "description": "Abre o painel web da Roxy para gerenciar seu servidor.",
+  "type": 1,
+  "contexts": [
+    0,
+    1
+  ]
+}
