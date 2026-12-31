@@ -1,0 +1,10 @@
+{
+  "options": [],
+  "name": "ping",
+  "description": "Mede a latência da Roxy e da conexão com o Discord.",
+  "type": 1,
+  "contexts": [
+    0,
+    1
+  ]
+}
