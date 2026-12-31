@@ -1,0 +1,28 @@
+{
+  "options": [
+    {
+      "type": 3,
+      "name": "pergunta",
+      "description": "Pergunta ou tema da enquete",
+      "required": true
+    },
+    {
+      "type": 3,
+      "name": "opcao1",
+      "description": "Primeira opção de resposta",
+      "required": false
+    },
+    {
+      "type": 3,
+      "name": "opcao2",
+      "description": "Segunda opção de resposta",
+      "required": false
+    }
+  ],
+  "name": "enquete",
+  "description": "Cria uma enquete interativa com botões de votação",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
