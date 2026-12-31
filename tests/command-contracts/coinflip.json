@@ -1,0 +1,33 @@
+{
+  "options": [
+    {
+      "type": 3,
+      "choices": [
+        {
+          "name": "Cara",
+          "value": "cara"
+        },
+        {
+          "name": "Coroa",
+          "value": "coroa"
+        }
+      ],
+      "name": "escolha",
+      "description": "Sua escolha (cara ou coroa)",
+      "required": true
+    },
+    {
+      "min_value": 10,
+      "type": 4,
+      "name": "aposta",
+      "description": "Quantidade de RoxyCoins a apostar",
+      "required": true
+    }
+  ],
+  "name": "coinflip",
+  "description": "Aposta suas RoxyCoins em cara ou coroa",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
