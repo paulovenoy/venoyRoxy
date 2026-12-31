@@ -1,0 +1,16 @@
+{
+  "options": [
+    {
+      "type": 3,
+      "name": "codigo",
+      "description": "Código da chave",
+      "required": true
+    }
+  ],
+  "name": "resgatarkey",
+  "description": "Resgata uma chave para receber um cargo no servidor",
+  "type": 1,
+  "contexts": [
+    0
+  ]
+}
